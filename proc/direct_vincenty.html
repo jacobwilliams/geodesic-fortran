@@ -1,0 +1,430 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Fortran implementation of geodesic routines">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>direct_vincenty &ndash; geodesic-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">geodesic-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../sourcefile/geodesic_module.f90.html">Source File</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>direct_vincenty
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 4.5% of total for procedures.">57 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/geodesic_module.F90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/geodesic_module.f90.html'>geodesic_module.F90</a></li>
+                <li class="breadcrumb-item"><a href='../module/geodesic_module.html'>geodesic_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">direct_vincenty</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/direct_vincenty.html#src">direct_vincenty</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  subroutine direct_vincenty(a, f, glat1, glon1, faz, s, glat2, glon2, baz)  
+</h2>
+    
+
+    <p>Solve the "direct" geodetic problem: given the latitude and longitude of one
+  point and the azimuth and distance to a second point, determine the latitude
+  and longitude of that second point.  The solution is obtained using the
+  algorithm by Vincenty.</p>
+<h1>References</h1>
+<ol>
+<li>T. Vincenty, "<a href="http://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Direct and Inverse Solutions of Geodesics on the
+     Ellipsoid with Application of Nested Equations</a>",
+     Survey Review XXII. 176, April 1975.</li>
+<li><a href="http://www.ngs.noaa.gov/PC_PROD/Inv_Fwd/">PC Software Download - INVERSE and FORWARD</a>,
+     National Geodetic Survey. Version 3.0 (November, 2012).</li>
+</ol>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong></td>
+            <td>
+                <p>semimajor axis of ellipsoid [m]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong></td>
+            <td>
+                <p>flattening of ellipsoid [-]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-glat1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>glat1</strong></td>
+            <td>
+                <p>latitude of 1 [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-glon1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>glon1</strong></td>
+            <td>
+                <p>longitude of 1 [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-faz"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>faz</strong></td>
+            <td>
+                <p>forward azimuth 1-&gt;2 [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-s~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>s</strong></td>
+            <td>
+                <p>distance from 1-&gt;2 [m]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-glat2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>glat2</strong></td>
+            <td>
+                <p>latitude of 2 [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-glon2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>glon2</strong></td>
+            <td>
+                <p>longitude of 2 [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-baz"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>baz</strong></td>
+            <td>
+                <p>back azimuth 2-&gt;1 [rad]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">direct_vincenty</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">glat1</span><span class="p">,</span><span class="n">glon1</span><span class="p">,</span><span class="n">faz</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">glat2</span><span class="p">,</span><span class="n">glon2</span><span class="p">,</span><span class="n">baz</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">a</span><span class="w">        </span><span class="c">!! semimajor axis of ellipsoid [m]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">f</span><span class="w">        </span><span class="c">!! flattening of ellipsoid [-]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">glat1</span><span class="w">    </span><span class="c">!! latitude of 1 [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">glon1</span><span class="w">    </span><span class="c">!! longitude of 1 [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">faz</span><span class="w">      </span><span class="c">!! forward azimuth 1-&gt;2 [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">s</span><span class="w">        </span><span class="c">!! distance from 1-&gt;2 [m]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">glat2</span><span class="w">    </span><span class="c">!! latitude of 2 [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">glon2</span><span class="w">    </span><span class="c">!! longitude of 2 [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">baz</span><span class="w">      </span><span class="c">!! back azimuth 2-&gt;1 [rad]</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="n">tu</span><span class="p">,</span><span class="n">sf</span><span class="p">,</span><span class="n">cf</span><span class="p">,</span><span class="n">cu</span><span class="p">,</span><span class="n">su</span><span class="p">,</span><span class="n">sa</span><span class="p">,</span><span class="n">c2a</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">sy</span><span class="p">,</span><span class="n">cy</span><span class="p">,</span><span class="n">cz</span><span class="p">,</span><span class="n">e</span><span class="w"></span>
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="c">!! counter</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="mf">0.5e-13_wp</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="o">*</span><span class="nb">epsilon</span><span class="p">(</span><span class="mf">1.0_wp</span><span class="p">))</span><span class="w"> </span><span class="c">!! convergence tolerance</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">maxiter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="c">!! maximum number of iterations</span>
+
+<span class="w">    </span><span class="n">r</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f</span><span class="w"></span>
+<span class="w">    </span><span class="n">tu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">*</span><span class="nb">sin</span><span class="p">(</span><span class="n">glat1</span><span class="p">)</span><span class="o">/</span><span class="nb">abs</span><span class="p">(</span><span class="nb">cos</span><span class="p">(</span><span class="n">glat1</span><span class="p">))</span><span class="w"> </span><span class="c">! abs, since cos can be slightly negative at the poles</span>
+<span class="w">    </span><span class="n">sf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">faz</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">cf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">cos</span><span class="p">(</span><span class="n">faz</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">cf</span><span class="o">/=</span><span class="mf">0.0_wp</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">baz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="n">tu</span><span class="p">,</span><span class="n">cf</span><span class="p">)</span><span class="o">*</span><span class="mf">2.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="k">else</span>
+<span class="k">        </span><span class="n">baz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    </span><span class="n">cu</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="o">/</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">tu</span><span class="o">*</span><span class="n">tu</span><span class="o">+</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">su</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">tu</span><span class="o">*</span><span class="n">cu</span><span class="w"></span>
+<span class="w">    </span><span class="n">sa</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">cu</span><span class="o">*</span><span class="n">sf</span><span class="w"></span>
+<span class="w">    </span><span class="n">c2a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">sa</span><span class="o">*</span><span class="n">sa</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">((</span><span class="mf">1.0_wp</span><span class="o">/</span><span class="n">r</span><span class="o">/</span><span class="n">r</span><span class="o">-</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="o">*</span><span class="n">c2a</span><span class="o">+</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mf">2.0_wp</span><span class="p">)</span><span class="o">/</span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">/</span><span class="mf">4.0_wp</span><span class="o">+</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="o">/</span><span class="n">c</span><span class="w"></span>
+<span class="w">    </span><span class="n">d</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mf">0.375_wp</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">-</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="o">*</span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="n">tu</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">/</span><span class="n">r</span><span class="o">/</span><span class="n">a</span><span class="o">/</span><span class="n">c</span><span class="w"></span>
+<span class="w">    </span><span class="n">y</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">tu</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">maxiter</span><span class="w"></span>
+<span class="w">        </span><span class="n">sy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">cy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">cos</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">cz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">cos</span><span class="p">(</span><span class="n">baz</span><span class="o">+</span><span class="n">y</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">e</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">cz</span><span class="o">*</span><span class="n">cz</span><span class="o">*</span><span class="mf">2.0_wp</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">        </span><span class="n">c</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="w"></span>
+<span class="w">        </span><span class="n">x</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="o">*</span><span class="n">cy</span><span class="w"></span>
+<span class="w">        </span><span class="n">y</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">        </span><span class="n">y</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(((</span><span class="n">sy</span><span class="o">*</span><span class="n">sy</span><span class="o">*</span><span class="mf">4.0_wp</span><span class="o">-</span><span class="mf">3.0_wp</span><span class="p">)</span><span class="o">*</span><span class="n">y</span><span class="o">*</span><span class="n">cz</span><span class="o">*</span><span class="n">d</span><span class="o">/</span><span class="mf">6.0_wp</span><span class="o">+</span><span class="n">x</span><span class="p">)</span><span class="o">*</span><span class="n">d</span><span class="o">/</span><span class="mf">4.0_wp</span><span class="o">-</span><span class="n">cz</span><span class="p">)</span><span class="o">*</span><span class="n">sy</span><span class="o">*</span><span class="n">d</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tu</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">y</span><span class="o">-</span><span class="n">c</span><span class="p">)</span><span class="o">&lt;=</span><span class="n">eps</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">    end do</span>
+<span class="k">    </span><span class="n">baz</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">cu</span><span class="o">*</span><span class="n">cy</span><span class="o">*</span><span class="n">cf</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">su</span><span class="o">*</span><span class="n">sy</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">*</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">sa</span><span class="o">*</span><span class="n">sa</span><span class="o">+</span><span class="n">baz</span><span class="o">*</span><span class="n">baz</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">d</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">su</span><span class="o">*</span><span class="n">cy</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cu</span><span class="o">*</span><span class="n">sy</span><span class="o">*</span><span class="n">cf</span><span class="w"></span>
+<span class="w">    </span><span class="n">glat2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="n">d</span><span class="p">,</span><span class="n">c</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">cu</span><span class="o">*</span><span class="n">cy</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">su</span><span class="o">*</span><span class="n">sy</span><span class="o">*</span><span class="n">cf</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="n">sy</span><span class="o">*</span><span class="n">sf</span><span class="p">,</span><span class="n">c</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="o">-</span><span class="mf">3.0_wp</span><span class="o">*</span><span class="n">c2a</span><span class="o">+</span><span class="mf">4.0_wp</span><span class="p">)</span><span class="o">*</span><span class="n">f</span><span class="o">+</span><span class="mf">4.0_wp</span><span class="p">)</span><span class="o">*</span><span class="n">c2a</span><span class="o">*</span><span class="n">f</span><span class="o">/</span><span class="mi">1</span><span class="mf">6.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="n">d</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">e</span><span class="o">*</span><span class="n">cy</span><span class="o">*</span><span class="n">c</span><span class="o">+</span><span class="n">cz</span><span class="p">)</span><span class="o">*</span><span class="n">sy</span><span class="o">*</span><span class="n">c</span><span class="o">+</span><span class="n">y</span><span class="p">)</span><span class="o">*</span><span class="n">sa</span><span class="w"></span>
+<span class="w">    </span><span class="n">glon2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">glon1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0_wp</span><span class="o">-</span><span class="n">c</span><span class="p">)</span><span class="o">*</span><span class="n">d</span><span class="o">*</span><span class="n">f</span><span class="w"></span>
+<span class="w">    </span><span class="n">baz</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="n">sa</span><span class="p">,</span><span class="n">baz</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">pi</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">direct_vincenty</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              geodesic-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

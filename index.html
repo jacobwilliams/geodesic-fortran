@@ -1,0 +1,347 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Fortran implementation of geodesic routines">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="./favicon.png">
+
+    <title> geodesic-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome.min.css" rel="stylesheet">
+    <link href="./css/brands.min.css" rel="stylesheet">
+    <link href="./css/regular.min.css" rel="stylesheet">
+    <link href="./css/solid.min.css" rel="stylesheet">
+    <link href="./css/v4-font-face.min.css" rel="stylesheet">
+    <link href="./css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="./css/local.css" rel="stylesheet">
+    <link href="./css/pygments.css" rel="stylesheet">
+    <script src="./js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="./index.html">geodesic-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="./sourcefile/geodesic_module.f90.html">Source File</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="./lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="./lists/procedures.html">Procedures</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="./search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <!-- Main component for a primary marketing message or call to action -->
+    <div class="p-5 mb-4 bg-light border rounded-3" id="jumbotron">
+      <p>Fortran implementation of geodesic routines</p>
+        <p> Find us on&hellip;</p>
+      <p>
+        <a class="btn btn-lg btn-primary" href="https://github.com/jacobwilliams/geodesic-fortran" role="button">GitHub</a>
+        
+        
+        
+        
+      </p>
+    </div>
+
+      <div class="row" id='text'>
+        <div class=col-md-8>
+          <h1>geodesic-fortran</h1>
+          <h1><img alt="geodesic-fortran" src="media/logo.png"></h1>
+<p>Implementation of geodesic routines in modern Fortran.</p>
+<p><a href="https://github.com/topics/fortran"><img alt="Language" src="https://img.shields.io/badge/-Fortran-734f96?logo=fortran&amp;logoColor=white"></a>
+<a href="https://jacobwilliams.github.io/geodesic-fortran/"><img alt="Docs" src="https://img.shields.io/badge/docs-API%20reference-blue.svg"></a>
+<a href="https://github.com/jacobwilliams/geodesic-fortran/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/release/jacobwilliams/geodesic-fortran.svg?style=plastic"></a>
+<a href="https://github.com/jacobwilliams/geodesic-fortran/actions"><img alt="Build Status" src="https://github.com/jacobwilliams/geodesic-fortran/actions/workflows/CI.yml/badge.svg"></a>
+<a href="https://codecov.io/gh/jacobwilliams/geodesic-fortran"><img alt="codecov" src="https://codecov.io/gh/jacobwilliams/geodesic-fortran/branch/master/graph/badge.svg?token=BHtd51oUTE"></a></p>
+<h3>Description</h3>
+<p>This is a library to solve geodesic problems on a planetary body (e.g., the Earth).</p>
+<h2>Documentation</h2>
+<p>Some of the algorithms in this library:</p>
+<table>
+<thead>
+<tr>
+<th>Procedure</th>
+<th>Body Shape</th>
+<th>Description</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial.html">cartesian_to_geodetic_triaxial</a></td>
+<td>Triaxial</td>
+<td>Cartesian to geodetic</td>
+<td><a href="https://geographiclib.sourceforge.io/doc/triaxial.html">Karney</a>, <a href="https://link.springer.com/article/10.1007/s00190-022-01650-9">Panou &amp; Korakitis (2022)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial_2.html">cartesian_to_geodetic_triaxial_2</a></td>
+<td>Triaxial</td>
+<td>Cartesian to geodetic</td>
+<td><a href="https://www.arcjournals.org/international-journal-of-mining-science/volume-1-issue-1/4">Bektas (2015)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/cartesianintogeodetici.html">CartesianIntoGeodeticI</a></td>
+<td>Triaxial</td>
+<td>Cartesian to geodetic</td>
+<td><a href="https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub">Diaz-Toca, Marin &amp; Necula (2020)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/cartesianintogeodeticii.html">CartesianIntoGeodeticII</a></td>
+<td>Triaxial</td>
+<td>Cartesian to geodetic</td>
+<td><a href="https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub">Diaz-Toca, Marin &amp; Necula (2020)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/heikkinen.html">heikkinen</a></td>
+<td>Biaxial</td>
+<td>Cartesian to geodetic</td>
+<td>Heikkinen (1982)</td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/olson.html">olson</a></td>
+<td>Biaxial</td>
+<td>Cartesian to geodetic</td>
+<td><a href="https://ieeexplore.ieee.org/document/481290">Olson (1996)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/direct.html">direct</a></td>
+<td>Biaxial</td>
+<td>Direct geodesic problem</td>
+<td><a href="https://link.springer.com/article/10.1007/s00190-012-0578-z">Karney (2013)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/direct_vincenty.html">direct_vincenty</a></td>
+<td>Biaxial</td>
+<td>Direct geodesic problem</td>
+<td><a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Vincenty (1975)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/inverse.html">inverse</a></td>
+<td>Biaxial</td>
+<td>Inverse geodesic problem</td>
+<td><a href="https://link.springer.com/article/10.1007/s00190-012-0578-z">Karney (2013)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/inverse_vincenty.html">inverse_vincenty</a></td>
+<td>Biaxial</td>
+<td>Inverse geodesic problem</td>
+<td><a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Vincenty (1975)</a></td>
+</tr>
+<tr>
+<td><a href="https://jacobwilliams.github.io/geodesic-fortran/proc/great_circle_distance.html">great_circle_distance</a></td>
+<td>Sphere</td>
+<td>Great circle distance</td>
+<td><a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Vincenty (1975)</a></td>
+</tr>
+</tbody>
+</table>
+<p>See the latest API documentation for the <a href="https://jacobwilliams.github.io/geodesic-fortran/">full list</a>. This was generated from the source code using <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a> (i.e. by running <code>pixi run -e docs docs</code>).</p>
+<h2>Compiling</h2>
+<p>A <code>fpm.toml</code> file is provided for compiling geodesic-fortran with the <a href="https://github.com/fortran-lang/fpm">Fortran Package Manager</a>. For example, to build:</p>
+<div class="codehilite"><pre><span></span><code>fpm build --profile release
+</code></pre></div>
+
+<p>By default, the library is built with double precision (<code>real64</code>) real values. Explicitly specifying the real kind can be done using the following processor flags:</p>
+<table>
+<thead>
+<tr>
+<th>Preprocessor flag</th>
+<th>Kind</th>
+<th>Number of bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REAL32</code></td>
+<td><code>real(kind=real32)</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>REAL64</code></td>
+<td><code>real(kind=real64)</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>REAL128</code></td>
+<td><code>real(kind=real128)</code></td>
+<td>16</td>
+</tr>
+</tbody>
+</table>
+<p>For example, to build a single precision version of the library, use:</p>
+<div class="codehilite"><pre><span></span><code>fpm build --profile release --flag &quot;-DREAL32&quot;
+</code></pre></div>
+
+<p>For <code>direct</code>, <code>inverse</code>, and <code>area</code>, 6th order series expansions are used for <code>REAL32</code> and <code>REAL64</code>, and 20th order ones for <code>REAL128</code>. The error is close to roundoff for a flattening up to about 0.02 (<code>REAL64</code>) or 0.065 (<code>REAL128</code>), and is larger for flatter bodies (for a flattening of 0.1, it is about 1e-10 and 1e-28 of the body radius). The Vincenty methods are truncated series, and are not more accurate in <code>REAL128</code> than in <code>REAL64</code>.</p>
+<p>To run the unit tests:</p>
+<div class="codehilite"><pre><span></span><code>fpm test --profile release
+</code></pre></div>
+
+<p>To use <code>geodesic-fortran</code> within your fpm project, add the following to your <code>fpm.toml</code> file:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[dependencies]</span><span class="w"></span>
+<span class="n">geodesic-fortran</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="o">=</span><span class="s">&quot;https://github.com/jacobwilliams/geodesic-fortran.git&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"></span>
+</code></pre></div>
+
+<p>or, to use a specific version:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[dependencies]</span><span class="w"></span>
+<span class="n">geodesic-fortran</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="o">=</span><span class="s">&quot;https://github.com/jacobwilliams/geodesic-fortran.git&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;1.0.0&quot;</span><span class="w">  </span><span class="p">}</span><span class="w"></span>
+</code></pre></div>
+
+<h3>Development</h3>
+<p>The development tools (gfortran, fpm, FORD, and gcovr, from conda-forge) are managed with <a href="https://pixi.sh">pixi</a>. The CI runs the same tasks:</p>
+<div class="codehilite"><pre><span></span><code>pixi run build                  # build the library (release)
+pixi run test                   # run the tests (release)
+pixi run test-debug             # run the tests with runtime checks and warnings turned on
+pixi run -e docs docs           # build the API documentation with FORD into build/doc/
+pixi run -e coverage coverage   # line coverage of src/ into build/coverage.xml
+</code></pre></div>
+
+<p>The coefficients of the <code>REAL128</code> series are generated by a script (which only requires Python). To change the order:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">python</span><span class="w"> </span><span class="n">tools</span><span class="o">/</span><span class="n">geodesic_series</span><span class="o">.</span><span class="n">py</span><span class="w"> </span><span class="o">--</span><span class="n">update</span><span class="w"> </span><span class="n">src</span><span class="o">/</span><span class="n">geodesic_module</span><span class="o">.</span><span class="n">F90</span><span class="w"> </span><span class="mi">20</span><span class="w"></span>
+</code></pre></div>
+
+<h3>License</h3>
+<p>This library is licensed under the permissive <a href="https://github.com/jacobwilliams/geodesic-fortran/blob/master/LICENSE.txt">BSD 3-Clause license</a>. It includes code derived from the following, which have their own licenses (see the same file):</p>
+<ul>
+<li><a href="https://github.com/geographiclib/geographiclib-fortran">geographiclib-fortran</a> and <a href="https://github.com/geographiclib/geographiclib-octave">geographiclib-octave</a>, by Charles Karney (MIT)</li>
+<li>The <a href="https://data.mendeley.com/datasets/s5f6sww86x/2">C++ code</a> from Diaz-Toca, Marin &amp; Necula (2020) (CC BY 4.0)</li>
+</ul>
+<h3>References</h3>
+<ul>
+<li>T. Vincenty, "<a href="http://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Direct and Inverse Solutions of Geodesics on the Ellipsoid with Application of Nested Equations</a>", Survey Review XXII. 176, April 1975.</li>
+<li>C. F. F. Karney,
+  <a href="https://doi.org/10.1007/s00190-012-0578-z">Algorithms for geodesics</a>,
+  J. Geodesy 87(1), 43–55 (2013);
+  <a href="https://geographiclib.sourceforge.io/geod-addenda.html">Addenda</a>.</li>
+<li>C. F. F. Karney, "<a href="https://geographiclib.sourceforge.io/doc/triaxial.html">Triaxial ellipsoids</a>", and the <a href="https://github.com/geographiclib/geographiclib-octave">GeographicLib Octave/MATLAB package</a>.</li>
+<li>G. Panou and R. Korakitis, "<a href="https://link.springer.com/article/10.1007/s00190-022-01650-9">Cartesian to geodetic coordinates conversion
+  on an ellipsoid using the bisection method</a>". Journal of Geodesy volume 96, Article number: 66 (2022).</li>
+<li>Gema Maria Diaz-Toca, Leandro Marin, Ioana Necula, "<a href="https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub">Direct transformation from Cartesian into geodetic coordinates on a triaxial ellipsoid</a>", Computers &amp; Geosciences, Volume 142, September 2020, 104551.</li>
+</ul>
+<h2>Other links:</h2>
+<ul>
+<li><code>Geographiclib</code> <a href="https://geographiclib.sourceforge.io/Fortran/doc">documentation</a> and <a href="https://github.com/geographiclib/geographiclib-fortran">git repository</a></li>
+<li><a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit">Fortran Astrodynamics Toolkit</a></li>
+<li>FORWARD and INVERSE from the <a href="http://www.ngs.noaa.gov/PC_PROD/Inv_Fwd/">NGS</a></li>
+</ul>
+        </div>
+          <div class="col-md-4">
+            <div class="card card-body bg-light">
+              <h2 class="card-title">Developer Info</h2>
+              <h4 class="card-text">Jacob Williams</h4>
+              <p class="card-text"></p>
+                <div class="text-center"><div class="btn-group" role="group">
+                    
+                    <a class="btn btn-lg btn-primary" href="https://github.com/jacobwilliams"><i class="fa fa-github fa-lg"></i></a>
+                    
+                    
+                    
+                    
+                    
+                    
+                </div></div>
+            </div>
+          </div>
+      </div>
+        <div class="row">
+          <hr>
+          <div class="col-xs-6 col-sm-4">
+            <div>
+              <h3>Source Files</h3>
+              <ul><li><a href='sourcefile/geodesic_module.f90.html'>geodesic_module.F90</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/files.html"><em>All source files&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-xs-6 col-sm-4">
+            <div>
+              <h3>Modules</h3>
+              <ul><li><a href='module/geodesic_module.html'>geodesic_module</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/modules.html"><em>All modules&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-xs-6 col-sm-4">
+            <div>
+              <h3>Procedures</h3>
+              <ul><li><a href='proc/angdiff.html'>AngDiff</a></li><li><a href='proc/angnormalize.html'>AngNormalize</a></li><li><a href='proc/anground.html'>AngRound</a></li><li><a href='proc/area.html'>area</a></li><li><a href='proc/atan2d.html'>atan2d</a></li><li><a href='proc/cartesian_to_geodetic_triaxial.html'>cartesian_to_geodetic_triaxial</a></li><li><a href='proc/cartesian_to_geodetic_triaxial_2.html'>cartesian_to_geodetic_triaxial_2</a></li><li><a href='proc/cartesianintogeodetici.html'>CartesianIntoGeodeticI</a></li><li><a href='proc/cartesianintogeodeticii.html'>CartesianIntoGeodeticII</a></li><li><a href='proc/direct.html'>direct</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/procedures.html"><em>All procedures&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              geodesic-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
