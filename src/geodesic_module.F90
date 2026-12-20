@@ -2028,26 +2028,6 @@ end function Lambda12
 
 !*****************************************************************************************
 !>
-
-    real(wp) function log1px(x)
-
-    real(wp),intent(in) :: x
-
-    real(wp) :: y, z
-
-    y = 1 + x
-    z = y - 1
-    if (z == 0.0_wp) then
-        log1px = x
-    else
-        log1px = x * log(y) / z
-    end if
-
-    end function log1px
-!*****************************************************************************************
-
-!*****************************************************************************************
-!>
 !  Cube root function
 
     real(wp) function cbrt(x)
@@ -2319,6 +2299,8 @@ end function Lambda12
 !     Z. Ermess., 107 (1982), 207-211 (in German).
 !  2. E. D. Kaplan, "Understanding GPS: Principles and Applications",
 !     Artech House, 1996.
+!
+!@note This is not valid near the center of the body (closer than about `abs(a**2-b**2)/min(a,b)`).
 
     pure subroutine heikkinen(rvec, a, b, h, lon, lat)
 
@@ -2331,16 +2313,17 @@ end function Lambda12
     real(wp),intent(out) :: lon               !! longitude [rad]
     real(wp),intent(out) :: lat               !! geodetic latitude [rad]
 
-    real(wp) :: f,e_2,ep,r,e2,ff,g,c,s,pp,q,r0,u,v,z0,x,y,z,z2,r2,a2,b2
+    real(wp) :: f,e_2,ep2,r,e2,ff,g,c,s,pp,q,r0,u,v,z0,x,y,z,z2,r2,a2,b2
 
-    x   = rvec(1)
-    y   = rvec(2)
-    z   = rvec(3)
-    a2  = a*a
-    b2  = b*b
+    ! normalize by a, so that the high powers of the lengths can't overflow:
+    x   = rvec(1)/a
+    y   = rvec(2)/a
+    z   = rvec(3)/a
+    a2  = 1.0_wp
+    b2  = (b/a)**2
     f   = (a-b)/a
     e_2 = (2.0_wp*f-f*f)
-    ep  = sqrt(a2/b2 - 1.0_wp)
+    ep2 = a2/b2 - 1.0_wp
     z2  = z*z
     r   = sqrt(x**2 + y**2)
     r2  = r*r
@@ -2357,10 +2340,10 @@ end function Lambda12
                 1.0_wp/2.0_wp * pp * r2) )
     u   = sqrt( (r - e_2*r0)**2 + z2 )
     v   = sqrt( (r - e_2*r0)**2 + (1.0_wp - e_2)*z2 )
-    z0  = b**2 * z / (a*v)
+    z0  = b2 * z / v
 
-    h   = u*(1.0_wp - b2/(a*v) )
-    lat = atan2( (z + ep**2*z0), r )
+    h   = a * u*(1.0_wp - b2/v)
+    lat = atan2( (z + ep2*z0), r )
     lon = atan2( y, x )
 
     end subroutine heikkinen
@@ -2375,6 +2358,11 @@ end function Lambda12
 !  1. Olson, D. K., Converting Earth-Centered, Earth-Fixed Coordinates to
 !     Geodetic Coordinates, IEEE Transactions on Aerospace and Electronic
 !     Systems, 32 (1996) 473-476.
+!
+!@note This uses a series expansion, so the accuracy decreases as the flattening or the depth
+!      below the surface increases. It is not valid near the center of the body, since the terms
+!      of the series are powers of `a*e**2/r`. If `r <= 2*a*e**2` (where `e` is the eccentricity),
+!      then `lat=0`, `long=0`, and `h=-huge(h)` are returned.
 
     pure subroutine olson(rvec, a, b, h, long, lat)
 
@@ -2408,11 +2396,11 @@ end function Lambda12
     r2 = z2 + w2
     r  = sqrt(r2)
 
-    if (r < 100.0_wp) then
+    if (r <= 2.0_wp*abs(a1)) then ! too close to the center for the series expansion
 
         lat = 0.0_wp
         long = 0.0_wp
-        h = -1.0e7_wp
+        h = -huge(1.0_wp)
 
     else
 
@@ -2481,11 +2469,13 @@ end function Lambda12
     real(wp),intent(out) :: baz      !! back azimuth 2->1 [rad]
 
     real(wp) :: r,tu,sf,cf,cu,su,sa,c2a,x,c,d,y,sy,cy,cz,e
+    integer :: i !! counter
 
-    real(wp),parameter :: eps = 0.5e-13_wp
+    real(wp),parameter :: eps = max(0.5e-13_wp, 10.0_wp*epsilon(1.0_wp)) !! convergence tolerance
+    integer,parameter :: maxiter = 100 !! maximum number of iterations
 
     r  = 1.0_wp - f
-    tu = r*sin(glat1)/cos(glat1)
+    tu = r*sin(glat1)/abs(cos(glat1)) ! abs, since cos can be slightly negative at the poles
     sf = sin(faz)
     cf = cos(faz)
     if ( cf/=0.0_wp ) then
@@ -2504,7 +2494,7 @@ end function Lambda12
     d   = (0.375_wp*x*x-1.0_wp)*x
     tu  = s/r/a/c
     y   = tu
-    do
+    do i = 1, maxiter
         sy = sin(y)
         cy = cos(y)
         cz = cos(baz+y)
@@ -2662,6 +2652,9 @@ end function Lambda12
 !  * Removed back side solution option, debugged, revised -- 2011may01 -- dgm
 !    this version of code is interim -- antipodal boundary needs work
 !  * Jacob Williams, 1/25/2016 : refactored into modern Fortran.
+!
+!@note The iteration does not converge for some nearly antipodal points, and the azimuths are
+!      indeterminate for antipodal points. In those cases, [[inverse]] is used instead.
 
     subroutine inverse_vincenty(a,rf,b1,l1,b2,l2,faz,baz,s,it,sig,lam,kind)
 
@@ -2684,20 +2677,23 @@ end function Lambda12
     real(wp) :: beta1,beta2,biga,bigb,bige,bigf,boa,c,cosal2,coslam,&
                 cossig,costm,costm2,cosu1,cosu2,d,dsig,ep2,l,prev,&
                 sinal,sinlam,sinsig,sinu1,sinu2,tem1,tem2,temp,test,z
+    real(wp) :: azi1,azi2,a12,m12,MM12,MM21,SS12
 
-    real(wp),parameter :: tol = 1.0e-14_wp   !! convergence tolerance
-    real(wp),parameter :: eps = 1.0e-15_wp   !! tolerance for zero
+    real(wp),parameter :: tol = max(1.0e-14_wp, 10.0_wp*epsilon(1.0_wp)) !! convergence tolerance
+    real(wp),parameter :: eps = max(1.0e-15_wp, epsilon(1.0_wp))         !! tolerance for zero
+    integer,parameter :: maxiter = 100 !! maximum number of iterations
 
     boa = 1.0_wp - 1.0_wp/rf   ! b/a
 
-    beta1 = atan(boa*tan(b1))  ! better reduced latitude
+    ! reduced latitudes (the abs is because the cos can be slightly negative at the poles)
+    beta1 = atan2(boa*sin(b1), abs(cos(b1)))
     sinu1 = sin(beta1)
     cosu1 = cos(beta1)
-    beta2 = atan(boa*tan(b2))  ! better reduced latitude
+    beta2 = atan2(boa*sin(b2), abs(cos(b2)))
     sinu2 = sin(beta2)
     cosu2 = cos(beta2)
 
-    l = l2 - l1  ! longitude difference [-pi,pi]
+    l = mod(l2 - l1, twopi)  ! longitude difference [-pi,pi]
     if ( l>pi ) l = l - twopi
     if ( l<-pi ) l = l + twopi
     prev = l
@@ -2731,10 +2727,24 @@ end function Lambda12
         antipodal : do  ! antipodal loop (kind=2)
 
             it = it + 1
+            if ( it>maxiter .or. (kind==1 .and. abs(sinsig)<eps .and. cossig<0.0_wp) ) then
+                ! not converging, or exactly antipodal (where the
+                ! azimuth is indeterminate), so use the other method
+                kind = 2
+                call inverse(a,1.0_wp/rf,b1/degree,zero,b2/degree,l/degree,&
+                             s,azi1,azi2,1,a12,m12,MM12,MM21,SS12)
+                faz = azi1*degree
+                baz = azi2*degree + pi
+                if ( faz<0.0_wp ) faz = faz + twopi
+                if ( baz<0.0_wp ) baz = baz + twopi
+                sig = a12*degree
+                lam = atan2(sin(sig)*sin(faz), cosu1*cos(sig) - sinu1*sin(sig)*cos(faz))
+                return
+            end if
             d = (((2.0_wp*costm2-1.0_wp)*cossig*c+costm)*sinsig*c+sig)*(1.0_wp-c)/rf
             if ( kind==1 ) then
                 lam = l + d*sinal
-                if ( abs(lam-test)>=tol ) then
+                if ( .not. abs(lam-test)<tol ) then ! (also true for NaNs)
                     if ( abs(lam)>pi ) then
                         kind   = 2
                         lam    = pi
@@ -2777,7 +2787,7 @@ end function Lambda12
                 cossig = sinu1*sinu2 + cosu1*cosu2*coslam
                 sig    = atan2(sinsig,cossig)
                 c      = ((-3.0_wp*cosal2+4.0_wp)/rf+4.0_wp)*cosal2/rf/16.0_wp
-                if ( abs(sinal-prev)>=tol ) then
+                if ( .not. abs(sinal-prev)<tol ) then ! (also true for NaNs)
                     if ( abs(cosal2)<eps ) then
                         costm = -2.0_wp*(sinu1*sinu2/sign(eps,cosal2)) + cossig
                     else
@@ -2798,7 +2808,7 @@ end function Lambda12
 
     if ( kind==2 ) then  ! antipodal
         faz  = sinal/cosu1
-        baz  = sqrt(-faz**2+1.0_wp)
+        baz  = sqrt(max(0.0_wp, -faz**2+1.0_wp))
         if ( temp<0.0_wp ) baz = -baz
         faz  = atan2(faz,baz)
         tem1 = -sinal
@@ -2937,8 +2947,8 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
     real(wp),intent(out) :: lambda !! geodetic longitude (radians)
     real(wp),intent(out) :: h !! geodetic height
 
-    real(wp) :: kx,ky,cx,cy,cz,XX,YY,ZZ,x,y,z,Xo,Yo,Zo,m,Mm,axax,ayay,b2
-    integer :: n
+    real(wp) :: kx,ky,cx,cy,cz,dx,dy,dz,XX,YY,ZZ,x,y,z,k,axax,ayay,b2
+    logical :: deep !! if the closest point to a point with `z=0` is not at `z=0`
 
     if (ax < ay .or. ay < b) error stop 'error in cartesian_to_geodetic_triaxial: invalid ax,ay,b'
 
@@ -2950,6 +2960,9 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
     cx   = (axax)/(b2)
     cy   = (ayay)/(b2)
     cz   = (axax)/(ayay)
+    dx   = (ax-b)*(ax+b)/b2     ! cx - 1
+    dy   = (ay-b)*(ay+b)/b2     ! cy - 1
+    dz   = (ax-ay)*(ax+ay)/ayay ! cz - 1
 
     XX = abs(r(1))
     YY = abs(r(2))
@@ -2957,14 +2970,21 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
 
     ! Compute geodetic latitude/longitude
     if (ZZ == zero) then
+        if (YY == zero) then
+            deep = XX < kx
+        else
+            deep = (ky*XX)**2 + (kx*YY)**2 < (kx*ky)**2
+        end if
         if (XX == zero .and. YY == zero) then
             x = zero
             y = zero
             z = b
-        else if (ky*XX*ky*XX+kx*YY*kx*YY < kx*ky*kx*ky) then
-            x = ax*XX/kx
-            y = ay*YY/ky
-            z = b*sqrt(one-((x*x)/(axax))-((y*y)/(ayay)))
+        else if (deep) then
+            x = zero
+            y = zero
+            if (XX > zero) x = ax*XX/kx
+            if (YY > zero) y = ay*YY/ky
+            z = b*sqrt(max(zero, one-(x/ax)**2-(y/ay)**2))
         else if (XX == zero) then
             x = zero
             y = ay
@@ -2974,11 +2994,9 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
             y = zero
             z = zero
         else
-            Xo = XX/ax
-            Yo = YY/ay
-            call bisection_special_2(cz, Xo, Yo, tol, n, m, Mm)
-            x = cz*XX/(cz+m)
-            y = YY/(one+m)
+            k = bisection_special_2(dz, cz*XX/ax, YY/ay, tol)
+            x = cz*XX/(dz+k)
+            y = YY/k
             z = zero
         end if
     else
@@ -2987,22 +3005,15 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
             y = zero
             z = b
         else
-            Xo = XX/ax
-            Yo = YY/ay
-            Zo = ZZ/b
-            call bisection_special_3(cx, cy, Xo, Yo, Zo, tol, n, m, Mm)
-            x = cx*XX/(cx+m)
-            y = cy*YY/(cy+m)
-            if (m < zero .and. ky*XX*ky*XX + kx*YY*kx*YY < kx*ky*kx*ky) then
-                z = b*sqrt(one-((x*x)/(axax))-((y*y)/(ayay)))
-            else
-                z = ZZ/(one+m)
-            end if
+            k = bisection_special_3(dx, dy, cx*XX/ax, cy*YY/ay, ZZ/b, tol)
+            x = cx*XX/(dx+k)
+            y = cy*YY/(dy+k)
+            z = ZZ/k
         end if
     end if
 
     call xyz2fl(ax, ay, b, x, y, z, phi, lambda)        ! analytic method used for initial guess
-    call xyz2philambda(ax, ay, b, x, y, z, phi, lambda) ! iterative method
+    call xyz2philambda(one, ay/ax, b/ax, x/ax, y/ax, z/ax, phi, lambda) ! iterative method (normalized by ax)
     call philambda_quadrant(r(1), r(2), r(3), phi, lambda)
 
     ! Compute geodetic height
@@ -3013,83 +3024,61 @@ end subroutine cartesian_to_geodetic_triaxial
 
 !*****************************************************************************************
 !>
+!  Find the positive root `k` of `(X/(dz+k))^2 + (Y/k)^2 = 1` using the bisection method,
+!  where `dz>=0` and `Y>0`.
+!
+!@note The reference uses `m=k-1`, which loses precision when `k` is small.
 
-subroutine bisection_special_2(cz, Xo, Yo, tol, n, m, Gm)
+pure function bisection_special_2(dz, X, Y, tol) result(k)
 
-    real(wp),intent(in) :: cz, Xo, Yo, tol
-    integer,intent(out) :: n
-    real(wp),intent(out) :: m, Gm
+    real(wp),intent(in) :: dz, X, Y
+    real(wp),intent(in) :: tol !! tolerance (may be zero)
+    real(wp) :: k
 
-    real(wp) :: d1,Gd1,d2,d,MM
+    real(wp) :: k1, k2 !! lower and upper bounds of the root
 
-    d1 = -one+Yo
-    Gd1 = (cz*Xo*cz*Xo)/((cz+d1)*(cz+d1))
-    d2 = -one+sqrt(cz*Xo*cz*Xo+Yo*Yo)
-    d = (d2 - d1)/two
-    n = 0
-    m = -two
-
-    do while (d > tol)
-        n = n + 1
-        MM = m
-        m = d1 + d
-        Gm = ((cz*Xo*cz*Xo)/((cz+m)*(cz+m)))+((Yo*Yo)/((one+m)**2))-one
-        if (MM == m + tol .or. Gm == zero) return
-        if (sign(one,Gm) == sign(one,Gd1)) then
-            d1 = m
-            Gd1 = Gm
+    k1 = Y
+    k2 = norm2([X,Y])
+    do
+        k = k1 + (k2-k1)/two
+        if (k2-k1 <= two*tol*min(one,k2) .or. k<=k1 .or. k>=k2) exit
+        if ((X/(dz+k))**2 + (Y/k)**2 > one) then
+            k1 = k
         else
-            d2 = m
+            k2 = k
         end if
-        d = (d2 - d1)/two
     end do
 
-    n = n + 1
-    m = d1 + d
-    Gm = ((cz*Xo*cz*Xo)/((cz+m)*(cz+m)))+((Yo*Yo)/((one+m)**2))-one
-
-end subroutine bisection_special_2
+end function bisection_special_2
 
 !*****************************************************************************************
 !>
+!  Find the positive root `k` of `(X/(dx+k))^2 + (Y/(dy+k))^2 + (Z/k)^2 = 1` using the
+!  bisection method, where `dx>=0`, `dy>=0`, and `Z>0`.
+!
+!@note The reference uses `m=k-1`, which loses precision when `k` is small.
 
-subroutine bisection_special_3(cx, cy, Xo, Yo, Zo, tol, n, m, Hm)
+pure function bisection_special_3(dx, dy, X, Y, Z, tol) result(k)
 
-    real(wp),intent(in) :: cx, cy, Xo, Yo, Zo, tol
-    integer,intent(out) :: n
-    real(wp),intent(out) :: m, Hm
+    real(wp),intent(in) :: dx, dy, X, Y, Z
+    real(wp),intent(in) :: tol !! tolerance (may be zero)
+    real(wp) :: k
 
-    real(wp) :: d1,Hd1,d2,d,MM
+    real(wp) :: k1, k2 !! lower and upper bounds of the root
 
-    d1 = -one+Zo
-    Hd1 = ((cx*Xo*cx*Xo)/((cx+d1)*(cx+d1)))+((cy*Yo*cy*Yo)/((cy+d1)*(cy+d1)))
-    d2 = -one+sqrt(cx*Xo*cx*Xo+cy*Yo*cy*Yo+Zo*Zo)
-    d = (d2 - d1)/two
-    n = 0
-    m = -two
-
-    do while (d > tol)
-        n = n + 1
-        MM = m
-        m = d1 + d
-        Hm = ((cx*Xo*cx*Xo)/((cx+m)*(cx+m)))+((cy*Yo*cy*Yo)/&
-             ((cy+m)*(cy+m)))+((Zo*Zo)/((one+m)**2))-one
-        if (MM == m + tol .or. Hm == zero) return
-        if (sign(one,Hm) == sign(one,Hd1)) then
-            d1 = m
-            Hd1 = Hm
+    k1 = Z
+    k2 = norm2([X,Y,Z])
+    do
+        k = k1 + (k2-k1)/two
+        if (k2-k1 <= two*tol*min(one,k2) .or. k<=k1 .or. k>=k2) exit
+        if ((X/(dx+k))**2 + (Y/(dy+k))**2 + (Z/k)**2 > one) then
+            k1 = k
         else
-            d2 = m
+            k2 = k
         end if
-        d = (d2 - d1)/two
     end do
 
-    n = n + 1
-    m = d1 + d
-    Hm = ((cx*Xo*cx*Xo)/((cx+m)*(cx+m)))+((cy*Yo*cy*Yo)/&
-         ((cy+m)*(cy+m)))+((Zo*Zo)/((one+m)**2))-one
-
-end subroutine bisection_special_3
+end function bisection_special_3
 
 !*****************************************************************************************
 !>
@@ -3263,14 +3252,13 @@ end subroutine xyz2fl
 !  only one positive root, and are increasing and convex above it, so the iterates
 !  decrease monotonically to the root (until they are limited by roundoff).
 
-pure function solve_polynomial(B, x0, error) result(x)
+pure function solve_polynomial(B, x0) result(x)
 
     real(wp),dimension(0:6),intent(in) :: B !! Polynomial `B = B(6) x^6 + B(5) x^5 + ... + B(0)`
     real(wp),intent(in) :: x0 !! Initial point (an upper bound of the root)
-    real(wp),intent(in) :: error !! Maximum error
-    real(wp) :: x !! root found after applying Newton-Raphson method to `B`
+    real(wp) :: x !! root found after applying Newton-Raphson method to `B`.
                   !! The function returns the value when the correction
-                  !! is smaller than error.
+                  !! is limited by roundoff.
 
     real(wp) :: f,fp,corr
     integer :: i, j !! counter
@@ -3291,7 +3279,7 @@ pure function solve_polynomial(B, x0, error) result(x)
         if (fp==zero) exit ! singular point
         corr = f/fp
         x = x - corr
-        if (corr <= max(error, ten*epsilon(one)*abs(x))) exit
+        if (corr <= ten*epsilon(one)*abs(x)) exit
     end do
 
 end function solve_polynomial
@@ -3318,44 +3306,50 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     real(wp),intent(out) :: latitude, longitude, altitude !! geodetic coordinates of the considered point
     real(wp),intent(in) :: error !! Values smaller than error treated as 0.0
 
-    real(wp) :: ax2,ay2,az2,dx,dy,s,p,eec,exc
+    real(wp) :: b,c,ay2,az2,dx,dy,s,p
     real(wp) :: xx,yy,zz,aux,xG,yG,zG
-    real(wp) :: xE,yE,zE,k,B(0:6)
+    real(wp) :: xE,yE,zE,k,coef(0:6)
     logical :: done
+    logical :: deep !! if the closest point to a point with `z=0` is not at `z=0`
 
     call special_cases(ax,ay,az,r(1),r(2),r(3),latitude,longitude,altitude,done)
     if (done) return
 
-    ! Computations independent of xG,yG,zG. They can be precomputed, if necessary.
-    ax2 = ax*ax
-    ay2 = ay*ay
-    az2 = az*az
-    dx  = (ax-az)*(ax+az) ! ax2 - az2
-    dy  = (ay-az)*(ay+az) ! ay2 - az2
+    ! Computations independent of r. They can be precomputed, if necessary.
+    ! All the lengths are normalized by ax, so that the high powers of them can't overflow.
+    b   = ay/ax
+    c   = az/ax
+    ay2 = b*b
+    az2 = c*c
+    dx  = ((ax-az)/ax)*((ax+az)/ax) ! 1 - az2
+    dy  = ((ay-az)/ax)*((ay+az)/ax) ! ay2 - az2
     s   = dx + dy
     p   = dx*dy
-    eec = (ax2-ay2)/ax2
-    exc = (ax2-az2)/ax2
 
-    ! Computations dependant of xG, yG, zG
-    xG = abs(r(1))
-    yG = abs(r(2))
-    zG = abs(r(3))
-    xx = ax2*xG*xG
+    ! Computations dependent on r
+    xG = abs(r(1))/ax
+    yG = abs(r(2))/ax
+    zG = abs(r(3))/ax
+    xx = xG*xG
     yy = ay2*yG*yG
     zz = az2*zG*zG
-    aux = (xG/ax)**2+(yG/ay)**2+(zG/az)**2
+    aux = (r(1)/ax)**2+(r(2)/ay)**2+(r(3)/az)**2
+    if (yy > 0.0_wp) then
+        deep = dy*dy*xx + dx*dx*yy < p*p
+    else
+        deep = xx < dx*dx
+    end if
 
-    ! The point on the ellipsoid is (ax2*xG/(k+dx), ay2*yG/(k+dy), az2*zG/k), where k is the
+    ! The point on the ellipsoid is (xG/(k+dx), ay2*yG/(k+dy), az2*zG/k), where k is the
     ! positive root of this polynomial. It is written in terms of the differences of the squares
     ! of the semiaxes, to avoid the loss of precision that otherwise occurs deep inside the ellipsoid.
-    B = [-p*p*zz, &
-         -2.0_wp*s*p*zz, &
-         p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz, &
-         2.0_wp*(s*p - dy*xx - dx*yy - s*zz), &
-         s*s + 2.0_wp*p - (xx+yy+zz), &
-         2.0_wp*s, &
-         1.0_wp ]
+    coef = [-p*p*zz, &
+            -2.0_wp*s*p*zz, &
+            p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz, &
+            2.0_wp*(s*p - dy*xx - dx*yy - s*zz), &
+            s*s + 2.0_wp*p - (xx+yy+zz), &
+            2.0_wp*s, &
+            1.0_wp ]
 
   if (abs(aux-1.0_wp) < error) then ! The point is on the ellipsoid
 
@@ -3363,43 +3357,42 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     yE = yG
     zE = zG
 
-  else if (zG == 0.0_wp .and. B(2) > 0.0_wp) then ! k=0: inside, where the closest point is not at z=0
+  else if (zz == 0.0_wp .and. deep) then ! k=0
 
-    xE = ax2*xG/dx
-    yE = ay2*yG/dy
-    zE = az*sqrt(max(0.0_wp, 1.0_wp-(xE/ax)**2-(yE/ay)**2))
+    xE = 0.0_wp
+    yE = 0.0_wp
+    if (xx > 0.0_wp) xE = xG/dx
+    if (yy > 0.0_wp) yE = ay2*yG/dy
+    zE = c*sqrt(max(0.0_wp, 1.0_wp-xE**2-(yE/b)**2))
 
   else
 
-    k = solve_polynomial(B,norm2([ax*xG,ay*yG,az*zG]),error)
-    xE = ax2*xG/(k+dx)
+    if (coef(0)==0.0_wp .and. coef(1)==0.0_wp) coef = [coef(2:6),0.0_wp,0.0_wp] ! remove the k=0 roots
+    k = solve_polynomial(coef,norm2([xG,b*yG,c*zG]))
+    xE = xG/(k+dx)
     yE = ay2*yG/(k+dy)
-    zE = az2*zG/k
+    zE = 0.0_wp
+    if (zz > 0.0_wp) zE = az2*zG/k
 
   end if
 
   ! Computing longitude
   if (xG > 0.0_wp) then
-    longitude = atan(yE/((1.0_wp-eec)*xE))
-  else if (yG > 0.0_wp) then
-    longitude = halfpi
+    longitude = atan(yE/(ay2*xE))
   else
-    longitude = huge(1.0_wp)  ! undefined
+    longitude = halfpi
   end if
 
   ! Computing latitude
   if (xE > 0.0_wp .or. yE > 0.0_wp) then
-    latitude = atan((1.0_wp-eec)/(1.0_wp-exc)*zE/norm2([xE*(1.0_wp-eec),yE]))
+    latitude = atan(ay2/az2*zE/norm2([xE*ay2,yE]))
   else
     latitude = halfpi
   end if
 
   ! Computing altitude
-  if (aux>=1.0_wp) then
-    altitude = norm2([xE-xG,yE-yG,zE-zG])
-  else
-    altitude = -norm2([xE-xG,yE-yG,zE-zG])
-  end if
+  altitude = ax*norm2([xE-xG,yE-yG,zE-zG])
+  if (aux < 1.0_wp) altitude = -altitude
 
   call philambda_quadrant(r(1), r(2), r(3), latitude, longitude)
 
@@ -3420,33 +3413,41 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
     real(wp),intent(out) :: latitude, longitude, altitude !! geodetic coordinates of the considered point
     real(wp),intent(in) :: error !! Values smaller than error treated as 0.0
 
-    real(wp) :: ax2,ay2,az2,dx,dy,dxy,s,p,excc,eecc
+    real(wp) :: b,c,ay2,az2,dx,dy,dxy,s,p
     real(wp) :: xx,yy,zz,aux,xG,yG,zG
-    real(wp) :: xE,yE,zE,k,k0,c,B(0:6)
+    real(wp) :: xE,yE,zE,k,k0,coef(0:6)
+    integer :: i !! counter
     logical :: done
+    logical :: deep !! if the closest point to a point with `z=0` is not at `z=0`
 
     call special_cases(ax,ay,az,r(1),r(2),r(3),latitude,longitude,altitude,done)
     if (done) return
 
-    ! Computations independent of xG,yG,zG. They can be precomputed, if necessary.
-    ax2 = ax*ax
-    ay2 = ay*ay
-    az2 = az*az
-    dx  = (ax-az)*(ax+az) ! ax2 - az2
-    dy  = (ay-az)*(ay+az) ! ay2 - az2
-    dxy = (ax-ay)*(ax+ay) ! ax2 - ay2
+    ! Computations independent of r. They can be precomputed, if necessary.
+    ! All the lengths are normalized by ax, so that the high powers of them can't overflow.
+    b   = ay/ax
+    c   = az/ax
+    ay2 = b*b
+    az2 = c*c
+    dx  = ((ax-az)/ax)*((ax+az)/ax) ! 1 - az2
+    dy  = ((ay-az)/ax)*((ay+az)/ax) ! ay2 - az2
+    dxy = ((ax-ay)/ax)*((ax+ay)/ax) ! 1 - ay2
     s   = dx + dy
     p   = dx*dy
-    excc = (ax2-az2)/(ax2)
-    eecc = (ax2-ay2)/(ax2)
 
-    xG = abs(r(1))
-    yG = abs(r(2))
-    zG = abs(r(3))
-    xx = ax2*xG*xG
+    ! Computations dependent on r
+    xG = abs(r(1))/ax
+    yG = abs(r(2))/ax
+    zG = abs(r(3))/ax
+    xx = xG*xG
     yy = ay2*yG*yG
     zz = az2*zG*zG
-    aux = (xG/ax)**2+(yG/ay)**2+(zG/az)**2
+    aux = (r(1)/ax)**2+(r(2)/ay)**2+(r(3)/az)**2
+    if (yy > 0.0_wp) then
+        deep = dy*dy*xx + dx*dx*yy < p*p
+    else
+        deep = xx < dx*dx
+    end if
 
   if (abs(aux-1.0_wp) < error) then ! The point is on the ellipsoid
 
@@ -3454,82 +3455,76 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
     yE = yG
     zE = zG
 
-  else if (zG > error) then ! The point is inside or outside the ellipsoid with zG != 0
+  else if (abs(r(3)) > error .and. zz > 0.0_wp) then ! The point is inside or outside the ellipsoid with zG != 0
 
-    ! polynomial in zE. The coefficients are written in terms of the differences of the squares of
-    ! the semiaxes, to avoid the loss of precision that otherwise occurs deep inside the ellipsoid.
-    c    = az2*zG
-    B(6) = p*p
-    B(5) = 2.0_wp*s*p*c
-    B(4) = -az2*(p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz)
-    B(3) = -2.0_wp*az2*c*(s*p - dy*xx - dx*yy - s*zz)
-    B(2) = -az2*c*c*(s*s + 2.0_wp*p - (xx+yy+zz))
-    B(1) = -2.0_wp*s*az2*c**3
-    B(0) = -az2*c**4
+    ! polynomial in k = zE/(az2*zG). The coefficients are written in terms of the differences of the squares
+    ! of the semiaxes, to avoid the loss of precision that otherwise occurs deep inside the ellipsoid.
+    coef = [-1.0_wp, &
+            -2.0_wp*s, &
+            -(s*s + 2.0_wp*p - (xx+yy+zz)), &
+            -2.0_wp*(s*p - dy*xx - dx*yy - s*zz), &
+            -(p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz), &
+            2.0_wp*s*p*zz, &
+            p*p*zz ]
 
-    k0 = c/max(az*zG, ay*yG-dy, norm2([ax*xG,ay*yG,az*zG])-dx) ! upper bound of zE
-    k  = solve_polynomial(B,k0,error)
-    xE = ax2*xG*k/(dx*k+c)
-    yE = ay2*yG*k/(dy*k+c)
-    zE = k
+    k0 = 1.0_wp/max(c*zG, b*yG-dy, norm2([xG,b*yG,c*zG])-dx) ! upper bound of k
+    coef = coef * [(k0**(i-4), i=0,6)] ! solve for k/k0, so that the powers of k can't overflow
+    k  = k0*solve_polynomial(coef,1.0_wp)
+    xE = xG*k/(dx*k+1.0_wp)
+    yE = ay2*yG*k/(dy*k+1.0_wp)
+    zE = az2*zG*k
 
-  else if (yG > error .and. p*p > dy*dy*xx + dx*dx*yy) then ! inside with zG=0, where the closest point is not at z=0
+  else if (deep) then ! zG=0
 
-    xE = ax2*xG/dx
-    yE = ay2*yG/dy
-    zE = az*sqrt(max(0.0_wp, 1.0_wp-(xE/ax)**2-(yE/ay)**2))
+    xE = 0.0_wp
+    yE = 0.0_wp
+    if (xx > 0.0_wp) xE = xG/dx
+    if (yy > 0.0_wp) yE = ay2*yG/dy
+    zE = c*sqrt(max(0.0_wp, 1.0_wp-xE**2-(yE/b)**2))
 
-  else if (yG > error) then ! zG=0
+  else if (abs(r(2)) > error .and. yy > 0.0_wp) then ! zG=0
 
-    ! polynomial in yE
-    c = ay2*yG
-    B = [-ay2*c*c, &
-         -2.0_wp*ay2*dxy*c, &
-         -ay2*(dxy*dxy - xx - yy), &
-         2.0_wp*dxy*c, &
-         dxy*dxy, &
-         0.0_wp, &
-         0.0_wp ]
+    ! polynomial in k = yE/(ay2*yG)
+    coef = [-1.0_wp, &
+            -2.0_wp*dxy, &
+            -(dxy*dxy - xx - yy), &
+            2.0_wp*dxy*yy, &
+            dxy*dxy*yy, &
+            0.0_wp, &
+            0.0_wp ]
 
-    k0 = c/max(ay*yG, norm2([ax*xG,ay*yG])-dxy) ! upper bound of yE
-    k  = solve_polynomial(B,k0,error)
-    xE = ax2*xG*k/(dxy*k+c)
-    yE = k
+    k0 = 1.0_wp/max(b*yG, norm2([xG,b*yG])-dxy) ! upper bound of k
+    coef = coef * [(k0**(i-2), i=0,6)] ! solve for k/k0, so that the powers of k can't overflow
+    k  = k0*solve_polynomial(coef,1.0_wp)
+    xE = xG*k/(dxy*k+1.0_wp)
+    yE = ay2*yG*k
     zE = 0.0_wp
 
   else
 
-    xE = ax
+    xE = 1.0_wp
     yE = 0.0_wp
     zE = 0.0_wp
 
   end if
 
   ! Computing longitude
-
   if (xG > 0.0_wp) then
-    longitude = atan(yE/((1.0_wp-eecc)*xE))
-  else if (yG > 0.0_wp) then
-    longitude = halfpi
+    longitude = atan(yE/(ay2*xE))
   else
-    longitude = huge(1.0_wp) ! undefined
+    longitude = halfpi
   end if
 
   ! Computing latitude
-
   if (xE > 0.0_wp .or. yE > 0.0_wp) then
-    latitude = atan((1.0_wp-eecc)/(1.0_wp-excc)*zE/norm2([xE*(1.0_wp-eecc),yE]))
+    latitude = atan(ay2/az2*zE/norm2([xE*ay2,yE]))
   else
     latitude = halfpi
   end if
 
   ! Computing altitude
-
-  if (aux>=1.0) then
-    altitude = norm2([xE-xG,yE-yG,zE-zG])
-  else
-    altitude = -norm2([xE-xG,yE-yG,zE-zG])
-  end if
+  altitude = ax*norm2([xE-xG,yE-yG,zE-zG])
+  if (aux < 1.0_wp) altitude = -altitude
 
   call philambda_quadrant(r(1), r(2), r(3), latitude, longitude)
 
@@ -3680,6 +3675,9 @@ end subroutine CartesianIntoGeodeticII
 !********************************************************************************
 !>
 !  Special cases for lat/lon/altitude
+!
+!  Note that the points on the x and y axes are only special cases if the closest point on the
+!  ellipsoid is on the same axis. This is not true near the center of the body.
 
     subroutine special_cases(a,b,c,x,y,z,phi,lambda,h,done)
 
@@ -3696,7 +3694,9 @@ end subroutine CartesianIntoGeodeticII
 
     logical :: x0, y0, z0
 
-    real(wp),parameter :: zero_tol  = 10.0_wp * epsilon(1.0_wp)  !! zero tolerance for singularities
+    real(wp) :: zero_tol !! zero tolerance for singularities
+
+    zero_tol = epsilon(1.0_wp) * c ! relative to the size of the body
 
     x0 = abs(x) <= zero_tol
     y0 = abs(y) <= zero_tol
@@ -3720,7 +3720,7 @@ end subroutine CartesianIntoGeodeticII
         end if
         done = .true.
         return
-    else if (x0 .and. z0) then  ! on the y-axis
+    else if (x0 .and. z0 .and. abs(y)*b >= (b-c)*(b+c)) then  ! on the y-axis
         if (y>=zero) then
             phi    = zero
             lambda = halfpi
@@ -3732,7 +3732,7 @@ end subroutine CartesianIntoGeodeticII
         end if
         done = .true.
         return
-    else if (y0 .and. z0) then  ! on the x-axis
+    else if (y0 .and. z0 .and. abs(x)*a >= (a-c)*(a+c)) then  ! on the x-axis
         if (x>=zero) then
             phi    = zero
             lambda = zero
