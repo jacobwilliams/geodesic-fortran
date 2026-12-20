@@ -2925,16 +2925,24 @@ end subroutine geodetic_to_cartesian_triaxial
 !  given Cartesian coordinates Xi, Yi, Zi and tolerance (tol).
 !  Latitude and longitude are returned in radians.
 !
+!  The closest point on the ellipsoid is found by solving the same equation as Panou & Korakitis,
+!  but with Karney's version of Newton's method rather than bisection. The starting guess is
+!  never larger than the root, so the iteration always converges.
+!
 !### Reference
+!  * C. F. F. Karney, "[Triaxial ellipsoids](https://geographiclib.sourceforge.io/doc/triaxial.html)"
+!    (see "Solving for h").
+!  * [Octave/MATLAB code](https://github.com/geographiclib/geographiclib-octave) (see `carttocart2`)
 !  * G. Panou and R. Korakitis, "Cartesian to geodetic coordinates conversion
 !    on an ellipsoid using the bisection method".
 !    Journal of Geodesy volume 96, Article number: 66 (2022).
 !    [(link)](https://link.springer.com/article/10.1007/s00190-022-01650-9)
-!  * [C++ code](https://www.researchgate.net/publication/353739609_PK-code)
-!  * [MATLAB code](https://www.researchgate.net/publication/333904614_Cartesian2Geodetic_General_Panou_Korakitis)
+!  * M. Ligas, "Cartesian to geodetic coordinates conversion on a triaxial ellipsoid",
+!    Journal of Geodesy volume 86, p 249-256 (2012).
 !
 !### History
-!  * Jacob Williams, 10/29/2022 : Fortran verison of this algorithm.
+!  * Jacob Williams, 10/29/2022 : Fortran verison of the Panou & Korakitis algorithm.
+!  * 12/19/2026 : replaced the bisection method with Newton's method.
 
 subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
 
@@ -2942,143 +2950,106 @@ subroutine cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi, lambda, h)
     real(wp),intent(in) :: ay !! semiaxes (0 < b <= ay <= ax)
     real(wp),intent(in) :: b  !! semiaxes (0 < b <= ay <= ax)
     real(wp),dimension(3),intent(in) :: r !! Cartesian coordinates (x,y,z)
-    real(wp),intent(in) :: tol !! tolerance (may be set to zero)
+    real(wp),intent(in) :: tol !! relative tolerance for the last Newton step (may be set to zero)
     real(wp),intent(out) :: phi !! geodetic latitude (radians)
     real(wp),intent(out) :: lambda !! geodetic longitude (radians)
     real(wp),intent(out) :: h !! geodetic height
 
-    real(wp) :: kx,ky,cx,cy,cz,dx,dy,dz,XX,YY,ZZ,x,y,z,k,axax,ayay,b2
-    logical :: deep !! if the closest point to a point with `z=0` is not at `z=0`
+    real(wp),dimension(3) :: axes !! the semiaxes divided by `b`
+    real(wp),dimension(3) :: d    !! `axes**2 - 1`
+    real(wp),dimension(3) :: p    !! absolute value of the coordinates divided by `b`
+    real(wp),dimension(3) :: u    !! normal to the ellipsoid at the closest point (not a unit vector)
+    real(wp) :: k !! the closest point is `axes**2*p/(d+k)`
 
     if (ax < ay .or. ay < b) error stop 'error in cartesian_to_geodetic_triaxial: invalid ax,ay,b'
 
-    axax = ax*ax
-    ayay = ay*ay
-    b2   = b*b
-    kx   = (axax-b2)/ax
-    ky   = (ayay-b2)/ay
-    cx   = (axax)/(b2)
-    cy   = (ayay)/(b2)
-    cz   = (axax)/(ayay)
-    dx   = (ax-b)*(ax+b)/b2     ! cx - 1
-    dy   = (ay-b)*(ay+b)/b2     ! cy - 1
-    dz   = (ax-ay)*(ax+ay)/ayay ! cz - 1
+    axes = [ax/b, ay/b, one]
+    d    = [((ax-b)/b)*((ax+b)/b), ((ay-b)/b)*((ay+b)/b), zero]
+    p    = abs(r)/b
 
-    XX = abs(r(1))
-    YY = abs(r(2))
-    ZZ = abs(r(3))
+    k = closest_point_root(axes, d, p, tol)
 
-    ! Compute geodetic latitude/longitude
-    if (ZZ == zero) then
-        if (YY == zero) then
-            deep = XX < kx
-        else
-            deep = (ky*XX)**2 + (kx*YY)**2 < (kx*ky)**2
-        end if
-        if (XX == zero .and. YY == zero) then
-            x = zero
-            y = zero
-            z = b
-        else if (deep) then
-            x = zero
-            y = zero
-            if (XX > zero) x = ax*XX/kx
-            if (YY > zero) y = ay*YY/ky
-            z = b*sqrt(max(zero, one-(x/ax)**2-(y/ay)**2))
-        else if (XX == zero) then
-            x = zero
-            y = ay
-            z = zero
-        else if (YY == zero) then
-            x = ax
-            y = zero
-            z = zero
-        else
-            k = bisection_special_2(dz, cz*XX/ax, YY/ay, tol)
-            x = cz*XX/(dz+k)
-            y = YY/k
-            z = zero
-        end if
+    u = zero
+    where (p > zero) u = p/(d+k)
+    ! if k=0, then z=0 but the closest point is not in the xy plane (there are two of them, at +/-z):
+    if (k <= zero) u(3) = sqrt(max(zero, one - (axes(1)*u(1))**2 - (axes(2)*u(2))**2))
+
+    phi = atan2(u(3), hypot(u(1), u(2)))
+    if (u(1) > zero .or. u(2) > zero) then
+        lambda = atan2(u(2), u(1))
     else
-        if (XX == zero .and. YY == zero) then
-            x = zero
-            y = zero
-            z = b
-        else
-            k = bisection_special_3(dx, dy, cx*XX/ax, cy*YY/ay, ZZ/b, tol)
-            x = cx*XX/(dx+k)
-            y = cy*YY/(dy+k)
-            z = ZZ/k
-        end if
+        lambda = zero ! undefined at the poles
     end if
-
-    call xyz2fl(ax, ay, b, x, y, z, phi, lambda)        ! analytic method used for initial guess
-    call xyz2philambda(one, ay/ax, b/ax, x/ax, y/ax, z/ax, phi, lambda) ! iterative method (normalized by ax)
     call philambda_quadrant(r(1), r(2), r(3), phi, lambda)
 
-    ! Compute geodetic height
-    h = norm2([XX-x, YY-y, ZZ-z])
-    if ((XX+YY+ZZ) < (x+y+z)) h = -h
+    h = b*(k-one)*norm2(u)
 
 end subroutine cartesian_to_geodetic_triaxial
 
 !*****************************************************************************************
 !>
-!  Find the positive root `k` of `(X/(dz+k))^2 + (Y/k)^2 = 1` using the bisection method,
-!  where `dz>=0` and `Y>0`.
+!  Find the largest root `k>=0` of `f(k) = sum((axes*p/(d+k))**2) - 1` using Newton's method.
+!  Returns zero if there isn't one (this only happens for points near the center
+!  of the body that are in the xy plane).
 !
-!@note The reference uses `m=k-1`, which loses precision when `k` is small.
+!  For `k>0`, `f` is decreasing and convex, so when starting from a lower bound of the
+!  root, the iterates increase until they reach it.
+!
+!  Based on the algorithm by C. F. F. Karney
+!  [(link)](https://geographiclib.sourceforge.io/doc/triaxial.html).
+!  The difference is that very small coordinates are not set to zero (near the evolute of the
+!  ellipsoid, the latitude is very sensitive to them). Instead, a better starting guess is used
+!  for points inside the body, since many iterations would be required in that case.
 
-pure function bisection_special_2(dz, X, Y, tol) result(k)
+pure function closest_point_root(axes, d, p, tol) result(k)
 
-    real(wp),intent(in) :: dz, X, Y
-    real(wp),intent(in) :: tol !! tolerance (may be zero)
+    real(wp),dimension(3),intent(in) :: axes !! semiaxes (largest to smallest). The smallest is 1.
+    real(wp),dimension(3),intent(in) :: d    !! `axes**2 - 1`
+    real(wp),dimension(3),intent(in) :: p    !! coordinates of the point (not negative)
+    real(wp),intent(in) :: tol !! relative tolerance for the last step (may be zero)
     real(wp) :: k
 
-    real(wp) :: k1, k2 !! lower and upper bounds of the root
+    real(wp),dimension(3) :: s !! `axes*p`
+    real(wp) :: f, df, g, dk
+    real(wp) :: k0 !! another lower bound of the root
+    integer :: i !! counter
 
-    k1 = Y
-    k2 = norm2([X,Y])
+    ! the convergence is quadratic: the relative error after a relative step of
+    ! size `x` is less than `1.5*x**2`, so this is enough for full precision.
+    real(wp),parameter :: step_tol = dbleps**(two/three)
+
+    s = axes*p
+    k = max(s(3), norm2(s(2:3))-d(2), norm2(s)-d(1)) ! lower bound (never negative)
+
+    if (k < one .and. s(3) > zero .and. all(d(1:2) > zero)) then
+        ! the x and y terms are convex, so at the root: (s(3)/k)**2 <= f + df*k, where:
+        f  = one - (s(1)/d(1))**2 - (s(2)/d(2))**2
+        df = two*((s(1)/d(1))**2/d(1) + (s(2)/d(2))**2/d(2))
+        ! and the right hand side is <= 2*max(f, df*k)
+        k0 = s(3)
+        if (df > zero) k0 = (s(3)/sqrt(two*df))**(two/three)
+        if (f > zero)  k0 = min(k0, s(3)/sqrt(two*f))
+        k = max(k, k0)
+    end if
+
     do
-        k = k1 + (k2-k1)/two
-        if (k2-k1 <= two*tol*min(one,k2) .or. k<=k1 .or. k>=k2) exit
-        if ((X/(dz+k))**2 + (Y/k)**2 > one) then
-            k1 = k
-        else
-            k2 = k
-        end if
+        f  = -one
+        df = zero
+        do i = 1, 3
+            if (s(i) > zero) then ! (otherwise, d+k may also be zero)
+                g  = (s(i)/(d(i)+k))**2
+                f  = f + g
+                df = df - two*g/(d(i)+k)
+            end if
+        end do
+        if (.not. (f > zero)) exit ! converged (or there is no root)
+        dk = -f/df
+        if (.not. (k+dk > k)) exit ! can't be improved
+        k = k + dk
+        if (f <= dbleps .or. dk <= max(tol, step_tol)*k) exit ! (f can't be computed more accurately than that)
     end do
 
-end function bisection_special_2
-
-!*****************************************************************************************
-!>
-!  Find the positive root `k` of `(X/(dx+k))^2 + (Y/(dy+k))^2 + (Z/k)^2 = 1` using the
-!  bisection method, where `dx>=0`, `dy>=0`, and `Z>0`.
-!
-!@note The reference uses `m=k-1`, which loses precision when `k` is small.
-
-pure function bisection_special_3(dx, dy, X, Y, Z, tol) result(k)
-
-    real(wp),intent(in) :: dx, dy, X, Y, Z
-    real(wp),intent(in) :: tol !! tolerance (may be zero)
-    real(wp) :: k
-
-    real(wp) :: k1, k2 !! lower and upper bounds of the root
-
-    k1 = Z
-    k2 = norm2([X,Y,Z])
-    do
-        k = k1 + (k2-k1)/two
-        if (k2-k1 <= two*tol*min(one,k2) .or. k<=k1 .or. k>=k2) exit
-        if ((X/(dx+k))**2 + (Y/(dy+k))**2 + (Z/k)**2 > one) then
-            k1 = k
-        else
-            k2 = k
-        end if
-    end do
-
-end function bisection_special_3
+end function closest_point_root
 
 !*****************************************************************************************
 !>
@@ -3107,142 +3078,6 @@ subroutine philambda_quadrant(x, y, z, phi, lambda)
     end if
 
 end subroutine philambda_quadrant
-
-!******************************************************************************
-!>
-!  Determination of the geodetic latitude and longitude
-!
-!@note This one has a different stopping criterion than the reference.
-
-    subroutine xyz2philambda(ax, ay, b, x, y, z, phi, lambda)
-
-     real(wp),intent(in) :: ax, ay, b, x, y, z
-     real(wp),intent(inout) :: phi, lambda !! input: initial guess, output: refined values
-
-     real(wp) :: ee2,ex2,Sphi,Cphi,Slambda,Clambda,&
-                 Den,NN,onemee2,onemex2,dndphi,dxdphi,&
-                 dydphi,dzdphi,dndlam,dxdlam,dydlam,dzdlam
-     integer :: n
-     real(wp),dimension(3,2) :: J
-     real(wp),dimension(2,3) :: Jt !! transpose of J
-     real(wp),dimension(3,1) :: dl
-     real(wp),dimension(2,2) :: Nmat, Ninv
-     real(wp),dimension(2,1) :: dx
-     real(wp),dimension(3) :: r0
-
-    ! real(wp) :: s0, SS0
-    ! real(wp),dimension(3,1) :: UU
-    ! real(wp),dimension(1,1) :: tmp
-
-     integer,parameter :: maxiter = 100 !! maximum number of iterations
-     real(wp),parameter :: stop_tol = 10.0_wp * epsilon(one) !! stopping tol for corrections
-
-     ee2 = (ax*ax - ay*ay)/(ax*ax) ! eqn. 5
-     ex2 = (ax*ax - b*b)/(ax*ax)   !
-     onemee2 = one - ee2
-     onemex2 = one - ex2
-
-     !s0 = zero
-     do n = 1, maxiter
-        !SS0 = s0
-
-        ! Design Matrix J
-        Sphi = sin(phi)
-        Cphi = cos(phi)
-        Slambda = sin(lambda)
-        Clambda = cos(lambda)
-
-        NN  = ax/sqrt(one-ex2*Sphi*Sphi-ee2*Cphi*Cphi*Slambda*Slambda) ! eqn. 4
-        Den = two*(one-ex2*Sphi**2-ee2*Cphi**2*Slambda**2)**(three/two)
-        dndphi = -ax*sin(two*phi)*(ex2 - ee2*Slambda**2) / Den
-        dxdphi = (dndphi*Cphi - NN*Sphi) * Clambda
-        dydphi = onemee2*(dndphi*Cphi - NN*Sphi) * Slambda
-        dzdphi = onemex2*(dndphi*Sphi + NN*Cphi)
-        dndlam = -ax*ee2*Cphi**2*sin(two*lambda) / Den
-        dxdlam = (dndlam*Clambda - NN*Slambda)*Cphi
-        dydlam = onemee2*(dndlam*Slambda + NN*Clambda)*Cphi
-        dzdlam = onemex2*dndlam*Sphi
-        J = reshape([dxdphi,dydphi,dzdphi,dxdlam,dydlam,dzdlam],[3,2])
-
-        ! Vector dl
-        call geodetic_to_cartesian_triaxial_2(ax,ay,b,phi,lambda,0.0_wp,r0) ! just use the main one with alt=0
-        dl(:,1) = [x,y,z] - r0 ! eqn. 51
-
-        ! Solution
-        Jt      = transpose(J)
-        Nmat    = matmul(Jt,J) ! eqn. 53
-        Ninv    = (one / (Nmat(1,1)*Nmat(2,2) - Nmat(1,2)*Nmat(2,1))) * &
-                  reshape([Nmat(2,2),-Nmat(2,1),-Nmat(1,2),Nmat(1,1)], [2,2]) ! eqn. 54
-        dx      = matmul(Ninv, matmul(Jt,dl)) ! eqn. 52
-        phi     = phi    + dx(1,1)   ! corrections. eqn. 55
-        lambda  = lambda + dx(2,1)   !
-
-        ! ! original:
-        ! UU      = matmul(J,dx) - dl
-        ! tmp     = sqrt(matmul(transpose(UU),UU))
-        ! s0      = tmp(1,1)
-        ! if (s0 == SS0) exit
-
-        ! JW: I think this is a better stopping criterion:
-        if (all(abs(dx) <= stop_tol)) exit
-
-     end do
-
-    end subroutine xyz2philambda
-!*****************************************************************************************
-
-!*****************************************************************************************
-!>
-!  Computes the transformation of Cartesian to geodetic coordinates on the surface of the ellipsoid
-!  assuming x,y,z are all non-negative
-!  Angular coordinates in radians
-!
-!  This is based on the [C++ version](https://www.researchgate.net/publication/353739609_PK-code)
-
-subroutine xyz2fl(ax, ay, b, x, y, z, latitude, longitude)
-
-    real(wp),intent(in) :: ax, ay, b, x, y, z
-    real(wp),intent(out) :: latitude, longitude
-
-    real(wp) :: nom,den,dex,xme,rot
-    real(wp) :: ax2,ay2,b2,Ex2,Ee2,lex2,lee2,mex,mee
-
-    ! note: these could be precomputed:
-    ax2  = ax*ax
-    ay2  = ay*ay
-    b2   = b*b
-    Ex2  = ax2-b2
-    Ee2  = ax2-ay2
-    lex2 = Ex2/ax2
-    lee2 = Ee2/ax2
-    mex  = one-lex2
-    mee  = one-lee2
-
-    nom = mee*z
-    xme = mee*x
-    dex = xme*xme+y*y
-    den = mex*sqrt(dex)
-    rot = sqrt(dex)
-
-    if (den==zero)  then
-        latitude = halfpi
-        longitude = zero
-    else
-        if (nom<=den) then
-            latitude = atan(nom/den)
-        else
-            latitude = halfpi-atan(den/nom)
-        end if
-        if (y<=xme) then
-            den = xme+rot
-            longitude = two*atan(y/den)
-        else
-            den = y+rot
-            longitude = halfpi - two*atan(xme/den)
-        end if
-    end if
-
-end subroutine xyz2fl
 
 !****************************************************************
 !>
@@ -3613,7 +3448,7 @@ end subroutine CartesianIntoGeodeticII
     end do
 
     if (.not. converged) then
-        ! fall back to the bisection method, which is robust near the center
+        ! fall back to the other method, which is robust near the center
         call cartesian_to_geodetic_triaxial(a,b,c,r,eps,phi,lambda,h)
         return
     end if

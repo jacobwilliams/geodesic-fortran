@@ -20,7 +20,7 @@ Some of the algorithms in this library:
 
 | Procedure | Body Shape | Description | Reference
 | --- | --- | --- | --- |
-| [cartesian_to_geodetic_triaxial](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial.html) | Triaxial | Cartesian to geodetic | [Panou & Korakitis (2022)](https://link.springer.com/article/10.1007/s00190-022-01650-9)
+| [cartesian_to_geodetic_triaxial](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial.html) | Triaxial | Cartesian to geodetic | [Karney](https://geographiclib.sourceforge.io/doc/triaxial.html), [Panou & Korakitis (2022)](https://link.springer.com/article/10.1007/s00190-022-01650-9)
 | [cartesian_to_geodetic_triaxial_2](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial_2.html) | Triaxial | Cartesian to geodetic | [Bektas (2015)](https://www.arcjournals.org/international-journal-of-mining-science/volume-1-issue-1/4)
 | [heikkinen](https://jacobwilliams.github.io/geodesic-fortran/proc/heikkinen.html) | Biaxial | Cartesian to geodetic | Heikkinen (1982)
 | [olson](https://jacobwilliams.github.io/geodesic-fortran/proc/olson.html) | Biaxial | Cartesian to geodetic | [Olson (1996)](https://ieeexplore.ieee.org/document/481290)
@@ -97,6 +97,7 @@ pixi run -e coverage coverage   # line coverage of src/ into build/coverage.xml
   [Algorithms for geodesics](https://doi.org/10.1007/s00190-012-0578-z),
   J. Geodesy 87(1), 43–55 (2013);
   [Addenda](https://geographiclib.sourceforge.io/geod-addenda.html).
+* C. F. F. Karney, "[Triaxial ellipsoids](https://geographiclib.sourceforge.io/doc/triaxial.html)", and the [GeographicLib Octave/MATLAB package](https://github.com/geographiclib/geographiclib-octave).
 * G. Panou and R. Korakitis, "[Cartesian to geodetic coordinates conversion
   on an ellipsoid using the bisection method](https://link.springer.com/article/10.1007/s00190-022-01650-9)". Journal of Geodesy volume 96, Article number: 66 (2022).
 * Gema Maria Diaz-Toca, Leandro Marin, Ioana Necula, "[Direct transformation from Cartesian into geodetic coordinates on a triaxial ellipsoid](https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub)", Computers & Geosciences, Volume 142, September 2020, 104551.

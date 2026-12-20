@@ -434,8 +434,46 @@ program edge_cases_test
     call check_triaxial('oblate',    6378137.0_wp, 6378137.0_wp, 6356752.0_wp)
     call check_triaxial('ay=az',     6378137.0_wp, 6356752.0_wp, 6356752.0_wp)
     call check_triaxial('sphere',    1.0_wp, 1.0_wp, 1.0_wp)
+    call check_triaxial_evolute()
 
     end subroutine test_triaxial
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Points very close to the evolute. Just above the cusp on the x-axis, the latitude varies with
+!  the cube root of `z`, so a very small `z` can't be neglected. For the other points, the equation
+!  being solved can't be evaluated accurately enough to find the root to full precision, so
+!  this also checks that the iterations stop.
+
+    subroutine check_triaxial_evolute()
+
+    real(wp),parameter :: ax = 1.0_wp, ay = 0.9_wp, az = 0.5_wp
+    real(wp),parameter :: x  = (ax**2-az**2)/ax !! the cusp
+    real(wp),parameter :: d  = (ax**2-az**2)/az**2
+
+    real(wp) :: z, k, phi, lambda, h, u(2), r(3), r2(3)
+    integer :: i
+
+    do i = 3, 6
+        z = az * eps / 2.0_wp**i
+        k = ((z/az)**2 * d/2)**(1.0_wp/3.0_wp) ! leading term of the series for small z
+        call cartesian_to_geodetic_triaxial(ax, ay, az, [x,0.0_wp,z], 0.0_wp, phi, lambda, h)
+        call check('evolute cusp: latitude', phi/atan2(z/az/k, x/az/d) - 1.0_wp, 0.05_wp)
+        call check('evolute cusp: longitude', lambda, eps)
+        call check('evolute cusp: altitude', h + az*norm2([x/az/d, z/az/k]), 10*eps**(2.0_wp/3.0_wp))
+    end do
+
+    do i = 1, 20000
+        call random_number(u)
+        r = [(ax**2-az**2)/ax*cos(2*pi*u(1)), (ay**2-az**2)/ay*sin(2*pi*u(1)), &
+             az*10.0_wp**(-u(2)*min(60, range(1.0_wp)/3))]
+        call cartesian_to_geodetic_triaxial(ax, ay, az, r, 0.0_wp, phi, lambda, h)
+        call geodetic_to_cartesian_triaxial(ax, ay, az, phi, lambda, h, r2)
+        call check('near evolute', norm2(r2-r), 100*eps)
+    end do
+
+    end subroutine check_triaxial_evolute
 !*****************************************************************************************
 
 !*****************************************************************************************
