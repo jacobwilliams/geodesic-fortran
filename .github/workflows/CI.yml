@@ -80,3 +80,4 @@ jobs:
         with:
           branch: gh-pages
           folder: build/doc
+          single-commit: true
