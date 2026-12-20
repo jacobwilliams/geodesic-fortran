@@ -31,6 +31,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Original geographiclib-fortran license
 https://github.com/geographiclib/geographiclib-fortran
 
+This also applies to the algorithm in cartesian_to_geodetic_triaxial, which is
+based on geographiclib-octave (Copyright (c) 2012-2025, Charles Karney)
+https://github.com/geographiclib/geographiclib-octave
+
 The MIT License (MIT).
 
 Copyright (c) 2012-2022, Charles Karney
@@ -54,3 +58,19 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+CartesianIntoGeodeticI and CartesianIntoGeodeticII
+
+These routines are based on the following code, which is licensed under the
+Creative Commons Attribution 4.0 International license (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Ioana Necula, Gema Maria Diaz-Toca, Leandro Marin (author of the C++
+implementation), "Code C++ - transforming cartesian coordinates into geodetic
+coordinates", Mendeley Data, V2, 2020, doi: 10.17632/s5f6sww86x.2
+https://data.mendeley.com/datasets/s5f6sww86x/2
+
+Changes were made: the code was translated to Fortran and modified (including
+the handling of special cases, the scaling of the variables, the polynomial
+coefficients and solver, and points inside the ellipsoid).

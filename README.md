@@ -18,17 +18,19 @@ This is a library to solve geodesic problems on a planetary body (e.g., the Eart
 
 Some of the algorithms in this library:
 
-| Procedure | Body Shape | Description | Reference
+| Procedure | Body Shape | Description | Reference |
 | --- | --- | --- | --- |
-| [cartesian_to_geodetic_triaxial](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial.html) | Triaxial | Cartesian to geodetic | [Karney](https://geographiclib.sourceforge.io/doc/triaxial.html), [Panou & Korakitis (2022)](https://link.springer.com/article/10.1007/s00190-022-01650-9)
-| [cartesian_to_geodetic_triaxial_2](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial_2.html) | Triaxial | Cartesian to geodetic | [Bektas (2015)](https://www.arcjournals.org/international-journal-of-mining-science/volume-1-issue-1/4)
-| [heikkinen](https://jacobwilliams.github.io/geodesic-fortran/proc/heikkinen.html) | Biaxial | Cartesian to geodetic | Heikkinen (1982)
-| [olson](https://jacobwilliams.github.io/geodesic-fortran/proc/olson.html) | Biaxial | Cartesian to geodetic | [Olson (1996)](https://ieeexplore.ieee.org/document/481290)
-| [direct](https://jacobwilliams.github.io/geodesic-fortran/proc/direct.html) | Biaxial | Direct geodesic problem | [Karney (2013)](https://link.springer.com/article/10.1007/s00190-012-0578-z)
-| [direct_vincenty](https://jacobwilliams.github.io/geodesic-fortran/proc/direct_vincenty.html) | Biaxial | Direct geodesic problem | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)
-| [inverse](https://jacobwilliams.github.io/geodesic-fortran/proc/inverse.html) | Biaxial | Inverse geodesic problem | [Karney (2013)](https://link.springer.com/article/10.1007/s00190-012-0578-z)| []() | xxx | []()
-| [inverse_vincenty](https://jacobwilliams.github.io/geodesic-fortran/proc/inverse_vincenty.html) | Biaxial | Inverse geodesic problem | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)| []() | xxx | []()
-| [great_circle_distance](https://jacobwilliams.github.io/geodesic-fortran/proc/great_circle_distance.html) | Sphere | Great circle distance | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)| []() | xxx | []()
+| [cartesian_to_geodetic_triaxial](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial.html) | Triaxial | Cartesian to geodetic | [Karney](https://geographiclib.sourceforge.io/doc/triaxial.html), [Panou & Korakitis (2022)](https://link.springer.com/article/10.1007/s00190-022-01650-9) |
+| [cartesian_to_geodetic_triaxial_2](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesian_to_geodetic_triaxial_2.html) | Triaxial | Cartesian to geodetic | [Bektas (2015)](https://www.arcjournals.org/international-journal-of-mining-science/volume-1-issue-1/4) |
+| [CartesianIntoGeodeticI](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesianintogeodetici.html) | Triaxial | Cartesian to geodetic | [Diaz-Toca, Marin & Necula (2020)](https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub) |
+| [CartesianIntoGeodeticII](https://jacobwilliams.github.io/geodesic-fortran/proc/cartesianintogeodeticii.html) | Triaxial | Cartesian to geodetic | [Diaz-Toca, Marin & Necula (2020)](https://www.sciencedirect.com/science/article/pii/S0098300420305410?via%3Dihub) |
+| [heikkinen](https://jacobwilliams.github.io/geodesic-fortran/proc/heikkinen.html) | Biaxial | Cartesian to geodetic | Heikkinen (1982) |
+| [olson](https://jacobwilliams.github.io/geodesic-fortran/proc/olson.html) | Biaxial | Cartesian to geodetic | [Olson (1996)](https://ieeexplore.ieee.org/document/481290) |
+| [direct](https://jacobwilliams.github.io/geodesic-fortran/proc/direct.html) | Biaxial | Direct geodesic problem | [Karney (2013)](https://link.springer.com/article/10.1007/s00190-012-0578-z) |
+| [direct_vincenty](https://jacobwilliams.github.io/geodesic-fortran/proc/direct_vincenty.html) | Biaxial | Direct geodesic problem | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf) |
+| [inverse](https://jacobwilliams.github.io/geodesic-fortran/proc/inverse.html) | Biaxial | Inverse geodesic problem | [Karney (2013)](https://link.springer.com/article/10.1007/s00190-012-0578-z) |
+| [inverse_vincenty](https://jacobwilliams.github.io/geodesic-fortran/proc/inverse_vincenty.html) | Biaxial | Inverse geodesic problem | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf) |
+| [great_circle_distance](https://jacobwilliams.github.io/geodesic-fortran/proc/great_circle_distance.html) | Sphere | Great circle distance | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf) |
 
 
 See the latest API documentation for the [full list](https://jacobwilliams.github.io/geodesic-fortran/). This was generated from the source code using [FORD](https://github.com/Fortran-FOSS-Programmers/ford) (i.e. by running `pixi run -e docs docs`).
@@ -88,11 +90,14 @@ pixi run -e coverage coverage   # line coverage of src/ into build/coverage.xml
 
 ### License
 
-* This library is licensed under a permissive MIT/X11/BSD [license](https://github.com/jacobwilliams/geodesic-fortran/blob/master/LICENSE.txt).
+This library is licensed under the permissive [BSD 3-Clause license](https://github.com/jacobwilliams/geodesic-fortran/blob/master/LICENSE.txt). It includes code derived from the following, which have their own licenses (see the same file):
+
+* [geographiclib-fortran](https://github.com/geographiclib/geographiclib-fortran) and [geographiclib-octave](https://github.com/geographiclib/geographiclib-octave), by Charles Karney (MIT)
+* The [C++ code](https://data.mendeley.com/datasets/s5f6sww86x/2) from Diaz-Toca, Marin & Necula (2020) (CC BY 4.0)
 
 ### References
 
-  * T. Vincenty, "[Direct and Inverse Solutions of Geodesics on the Ellipsoid with Application of Nested Equations](http://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)", Survey Review XXII. 176, April 1975.
+* T. Vincenty, "[Direct and Inverse Solutions of Geodesics on the Ellipsoid with Application of Nested Equations](http://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)", Survey Review XXII. 176, April 1975.
 * C. F. F. Karney,
   [Algorithms for geodesics](https://doi.org/10.1007/s00190-012-0578-z),
   J. Geodesy 87(1), 43–55 (2013);
@@ -105,6 +110,6 @@ pixi run -e coverage coverage   # line coverage of src/ into build/coverage.xml
 ## Other links:
 
 * `Geographiclib` [documentation](https://geographiclib.sourceforge.io/Fortran/doc) and [git repository](https://github.com/geographiclib/geographiclib-fortran)
-* [Fortran Astrodynamics Toolkit](https://github.com/jacobwilliams/geodesic-fortran)
+* [Fortran Astrodynamics Toolkit](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit)
 * FORWARD and INVERSE from the [NGS](http://www.ngs.noaa.gov/PC_PROD/Inv_Fwd/)
 
