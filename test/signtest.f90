@@ -225,7 +225,7 @@ contains
   integer i, j
   real(wp) eps, inf, nan, s1, c1, s2, c2, s3, c3
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   inf = 1.0_wp/LatFix(0.0_wp)
   nan = LatFix(91.0_wp)
   i = 0
@@ -282,7 +282,7 @@ contains
   integer i, j
   real(wp) eps, inf, nan, s
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   inf = 1.0_wp/LatFix(0.0_wp)
   nan = LatFix(91.0_wp)
   i = 0
@@ -314,7 +314,7 @@ contains
   i = i + chat0(  nan, +1.0_wp ,    nan)
   i = i + chat0(+1.0_wp ,   nan,    nan)
 
-  s = 7d-16
+  s = 7.0e-16_wp
   j = equiv(atan2d(s, -1.0_wp), 180.0_wp - atan2d(s, 1.0_wp));
   if (j > 0) print *, 'atan2d accuracy failure'
   i = i + j
@@ -398,7 +398,7 @@ contains
   integer i, j
   real(wp) eps, x, y, t
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   i = 0
 
   i = i + chdf0(+  0.0_wp, +  0.0_wp, +0.0_wp )
@@ -427,11 +427,10 @@ contains
   integer function tst1()
   ! azimuth of geodesic line with points on equator determined by signs of
   ! latitude
-  real(wp) C(3,2)
   !          lat1 lat2 azi1/2
-  data C / &
+  real(wp),parameter :: C(3,2) = reshape([ &
       +0.0_wp, -0.0_wp, 180.0_wp, &
-      -0.0_wp, +0.0_wp,   0.0_wp /
+      -0.0_wp, +0.0_wp,   0.0_wp], [3,2])
   real(wp) a, f
   real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
   integer i, k
@@ -455,11 +454,10 @@ contains
 
   integer function tst2()
   ! Does the nearly antipodal equatorial solution go north or south?
-  real(wp) C(4,2)
   !          lat1 lat2 azi1 azi2
-  data C / &
+  real(wp),parameter :: C(4,2) = reshape([ &
       +0.0_wp, +0.0_wp,  56.0_wp, 124.0_wp, &
-      -0.0_wp, -0.0_wp, 124.0_wp,  56.0_wp /
+      -0.0_wp, -0.0_wp, 124.0_wp,  56.0_wp], [4,2])
   real(wp) a, f
   real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
   integer i, k
@@ -483,13 +481,12 @@ contains
 
   integer function tst3()
   ! How does the exact antipodal equatorial path go N/S + E/W
-  real(wp) C(5,4)
   !          lat1 lat2 lon2 azi1 azi2
-  data C / &
+  real(wp),parameter :: C(5,4) = reshape([ &
       +0.0_wp, +0.0_wp, +180.0_wp,   +0.0_wp, +180.0_wp, &
       -0.0_wp, -0.0_wp, +180.0_wp, +180.0_wp,   +0.0_wp, &
       +0.0_wp, +0.0_wp, -180.0_wp,   -0.0_wp, -180.0_wp, &
-      -0.0_wp, -0.0_wp, -180.0_wp, -180.0_wp,   -0.0_wp /
+      -0.0_wp, -0.0_wp, -180.0_wp, -180.0_wp,   -0.0_wp], [5,4])
   real(wp) a, f
   real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
   integer i, k
@@ -513,11 +510,10 @@ contains
 
   integer function tst4()
   ! Anipodal points on the equator with prolate ellipsoid
-  real(wp) C(2,2)
   !          lon2 azi1/2
-  data C / &
+  real(wp),parameter :: C(2,2) = reshape([ &
       +180.0_wp, +90.0_wp, &
-      -180.0_wp, -90.0_wp /
+      -180.0_wp, -90.0_wp], [2,2])
   real(wp) a, f
   real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
   integer i, k
@@ -540,13 +536,12 @@ contains
 
   integer function tst5()
   ! azimuths = +/-0 and +/-180 for the direct problem
-  real(wp) C(3,4)
   !          azi1, lon2, azi2
-  data C / &
+  real(wp),parameter :: C(3,4) = reshape([ &
       +0.0_wp, +180.0_wp, +180.0_wp , &
       -0.0_wp, -180.0_wp, -180.0_wp , &
       +180.0_wp , +180.0_wp, +0.0_wp, &
-      -180.0_wp , -180.0_wp, -0.0_wp /
+      -180.0_wp , -180.0_wp, -0.0_wp], [3,4])
   real(wp) a, f
   real(wp) lat2, lon2, azi2, a12, m12, MM12, MM21, SS12
   integer i, k

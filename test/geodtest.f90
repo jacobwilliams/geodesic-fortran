@@ -496,8 +496,8 @@ contains
     end function tstg5
 
     integer function tstg6()
-    ! Check fix for volatile sbet12a bug found 2011-06-25 (gcc 4.4d0.4d0
-    ! x86 -O3).  Found again on 2012-03-27 with tdm-mingw32 (g++ 4.6d0.1d0).
+    ! Check fix for volatile sbet12a bug found 2011-06-25 (gcc 4.4.4
+    ! x86 -O3).  Found again on 2012-03-27 with tdm-mingw32 (g++ 4.6.1).
     real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
     real(wp) a, f
     integer r, outmask
@@ -525,7 +525,7 @@ contains
     end function tstg6
 
     integer function tstg9()
-    ! Check fix for volatile x bug found 2011-06-25 (gcc 4.4d0.4d0 x86 -O3)
+    ! Check fix for volatile x bug found 2011-06-25 (gcc 4.4.4 x86 -O3)
     real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
     real(wp) a, f
     integer r, outmask
@@ -683,7 +683,7 @@ contains
     real(wp) a, f
     integer r, outmask
 
-    a = 6.4d6
+    a = 6.4e6_wp
     f = 0
     outmask = 8
     r = 0
@@ -747,7 +747,7 @@ contains
     r = r + assert(azi1, 0.00000_wp, 0.5e-5_wp)
     r = r + assert(abs(azi2), 180.00000_wp, 0.5e-5_wp)
     r = r + assert(s12, 19893357.0_wp, 0.5_wp)
-    a = 6.4d6
+    a = 6.4e6_wp
     f = 0
     call inverse(a, f,0.0_wp, 0.0_wp, 0.0_wp, 179.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
@@ -764,8 +764,8 @@ contains
     r = r + assert(azi1, 0.00000_wp, 0.5e-5_wp)
     r = r + assert(abs(azi2), 180.00000_wp, 0.5e-5_wp)
     r = r + assert(s12, 19994492.0_wp, 0.5_wp)
-    a = 6.4d6
-    f = -1/300.0_wp
+    a = 6.4e6_wp
+    f = -1.0_wp/300.0_wp
     call inverse(a, f,0.0_wp, 0.0_wp, 0.0_wp, 179.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
     r = r + assert(azi1, 90.00000_wp, 0.5e-5_wp)
@@ -1131,7 +1131,7 @@ contains
     integer r, outmask
 
     a = 6378137.0_wp
-    f = 1/298.257222101_wp
+    f = 1.0_wp/298.257222101_wp
     outmask = 8
     r = 0
     call inverse(a,f, 0.0_wp, 0.0_wp, 60.0832522871723_wp, 89.8492185074635_wp, &
@@ -1144,18 +1144,14 @@ contains
 
     integer function tstp0()
     ! Check fix for pole-encircling bug found 2011-03-16
-    real(wp) lata(4), lona(4)
-    data lata / 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp /
-    data lona / 0.0_wp, 90.0_wp, 180.0_wp, 270.0_wp /
-    real(wp) latb(4), lonb(4)
-    data latb / -89.0_wp, -89.0_wp, -89.0_wp, -89.0_wp /
-    data lonb / 0.0_wp, 90.0_wp, 180.0_wp, 270.0_wp /
-    real(wp) latc(4), lonc(4)
-    data latc / 0.0_wp, -1.0_wp, 0.0_wp, 1.0_wp /
-    data lonc / -1.0_wp, 0.0_wp, 1.0_wp, 0.0_wp /
-    real(wp) latd(3), lond(3)
-    data latd / 90.0_wp,0.0_wp, 0.0_wp /
-    data lond /0.0_wp, 0.0_wp, 90.0_wp /
+    real(wp),parameter :: lata(4) = [89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp]
+    real(wp),parameter :: lona(4) = [0.0_wp, 90.0_wp, 180.0_wp, 270.0_wp]
+    real(wp),parameter :: latb(4) = [-89.0_wp, -89.0_wp, -89.0_wp, -89.0_wp]
+    real(wp),parameter :: lonb(4) = [0.0_wp, 90.0_wp, 180.0_wp, 270.0_wp]
+    real(wp),parameter :: latc(4) = [0.0_wp, -1.0_wp, 0.0_wp, 1.0_wp]
+    real(wp),parameter :: lonc(4) = [-1.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+    real(wp),parameter :: latd(3) = [90.0_wp,0.0_wp, 0.0_wp]
+    real(wp),parameter :: lond(3) = [0.0_wp, 0.0_wp, 90.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1186,9 +1182,8 @@ contains
 
     integer function tstp5()
     ! Check fix for Planimeter pole crossing bug found 2011-06-24
-    real(wp) lat(3), lon(3)
-    data lat / 89.0_wp, 89.0_wp, 89.0_wp /
-    data lon / 0.1_wp, 90.1_wp, -179.9_wp /
+    real(wp),parameter :: lat(3) = [89.0_wp, 89.0_wp, 89.0_wp]
+    real(wp),parameter :: lon(3) = [0.1_wp, 90.1_wp, -179.9_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1207,18 +1202,14 @@ contains
 
     integer function tstp6()
     ! Check fix for pole-encircling bug found 2011-03-16
-    real(wp) lata(3), lona(3)
-    data lata / 9.0_wp, 9.0_wp, 9.0_wp /
-    data lona / -0.00000000000001_wp, 180.0_wp, 0.0_wp /
-    real(wp) latb(3), lonb(3)
-    data latb / 9.0_wp, 9.0_wp, 9.0_wp /
-    data lonb / 0.00000000000001_wp, 0.0_wp, 180.0_wp /
-    real(wp) latc(3), lonc(3)
-    data latc / 9.0_wp, 9.0_wp, 9.0_wp /
-    data lonc / 0.00000000000001_wp, 180.0_wp, 0.0_wp /
-    real(wp) latd(3), lond(3)
-    data latd / 9.0_wp, 9.0_wp, 9.0_wp /
-    data lond / -0.00000000000001_wp, 0.0_wp, 180.0_wp /
+    real(wp),parameter :: lata(3) = [9.0_wp, 9.0_wp, 9.0_wp]
+    real(wp),parameter :: lona(3) = [-0.00000000000001_wp, 180.0_wp, 0.0_wp]
+    real(wp),parameter :: latb(3) = [9.0_wp, 9.0_wp, 9.0_wp]
+    real(wp),parameter :: lonb(3) = [0.00000000000001_wp, 0.0_wp, 180.0_wp]
+    real(wp),parameter :: latc(3) = [9.0_wp, 9.0_wp, 9.0_wp]
+    real(wp),parameter :: lonc(3) = [0.00000000000001_wp, 180.0_wp, 0.0_wp]
+    real(wp),parameter :: latd(3) = [9.0_wp, 9.0_wp, 9.0_wp]
+    real(wp),parameter :: lond(3) = [-0.00000000000001_wp, 0.0_wp, 180.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1237,9 +1228,8 @@ contains
 
     integer function tstp12()
     ! Area of arctic circle (not really -- adjunct to rhumb-area test)
-    real(wp) lat(3), lon(3)
-    data lat / 66.562222222_wp, 66.562222222_wp, 66.562222222_wp /
-    data lon / 0.0_wp, 180.0_wp, 360.0_wp /
+    real(wp),parameter :: lat(3) = [66.562222222_wp, 66.562222222_wp, 66.562222222_wp]
+    real(wp),parameter :: lon(3) = [0.0_wp, 180.0_wp, 360.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1258,9 +1248,8 @@ contains
 
     integer function tstp12r()
     ! reverse area of arctic circle
-    real(wp) lat(3), lon(3)
-    data lat / 66.562222222_wp, 66.562222222_wp, 66.562222222_wp /
-    data lon / -0.0_wp, -180.0_wp, -360.0_wp /
+    real(wp),parameter :: lat(3) = [66.562222222_wp, 66.562222222_wp, 66.562222222_wp]
+    real(wp),parameter :: lon(3) = [-0.0_wp, -180.0_wp, -360.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1279,9 +1268,8 @@ contains
 
     integer function tstp13()
     ! Check encircling pole twice
-    real(wp) lat(6), lon(6)
-    data lat / 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp /
-    data lon / -360.0_wp, -240.0_wp, -120.0_wp, 0.0_wp, 120.0_wp, 240.0_wp /
+    real(wp),parameter :: lat(6) = [89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp, 89.0_wp]
+    real(wp),parameter :: lon(6) = [-360.0_wp, -240.0_wp, -120.0_wp, 0.0_wp, 120.0_wp, 240.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1302,9 +1290,8 @@ contains
     ! Coverage tests, includes Planimeter15 - Planimeter18 (combinations of
     ! reverse and sign).  But flags aren't supported in the Fortran
     ! implementation.
-    real(wp) lat(3), lon(3)
-    data lat / 2.0_wp, 1.0_wp, 3.0_wp /
-    data lon / 1.0_wp, 2.0_wp, 3.0_wp /
+    real(wp),parameter :: lat(3) = [2.0_wp, 1.0_wp, 3.0_wp]
+    real(wp),parameter :: lon(3) = [1.0_wp, 2.0_wp, 3.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
@@ -1327,9 +1314,8 @@ contains
     integer function tstp19()
     ! Coverage tests, includes Planimeter19 - Planimeter20 (degenerate
     ! polygons).
-    real(wp) lat(1), lon(1)
-    data lat / 1.0_wp /
-    data lon / 1.0_wp /
+    real(wp),parameter :: lat(1) = [1.0_wp]
+    real(wp),parameter :: lon(1) = [1.0_wp]
     real(wp) a, f, AA, PP
     integer r
 
