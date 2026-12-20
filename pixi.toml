@@ -2,11 +2,35 @@
 authors = ["Jacob Williams <jacobwilliams@users.noreply.github.com>"]
 channels = ["conda-forge"]
 name = "geodesic-fortran"
-platforms = ["osx-arm64"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 version = "0.1.0"
 
 [tasks]
+build = { cmd = "fpm build --profile release", description = "Build the library (release)" }
+test = { cmd = "fpm test --profile release", description = "Run the tests (release)" }
+test-debug = { cmd = "fpm test --flag '-g -O0 -fcheck=all,no-array-temps -fbacktrace -Wall -Wextra -Wimplicit-interface'", description = "Run the tests with runtime checks and warnings" }
 
 [dependencies]
 gfortran = ">=16.2.0,<16.3"
 fpm = ">=0.14.0,<0.15"
+
+[feature.docs.dependencies]
+ford = "*"
+graphviz = "*"
+
+[feature.docs.tasks]
+# `dot -c` registers the Graphviz plugins (pixi does not run conda post-link scripts)
+docs = { cmd = "dot -c && ford ford.md", description = "Build the API documentation into build/doc" }
+
+[feature.coverage.dependencies]
+gcovr = "*"
+
+[feature.coverage.tasks]
+# Line coverage of the library (src/ only, not the tests) as Cobertura XML for Codecov.
+coverage-test = { cmd = "fpm test --profile debug --flag '--coverage -fcheck=no-array-temps'", description = "Run the tests (debug) with gcov instrumentation" }
+coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ into build/coverage.xml" }
+coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Instrumented tests, then build/coverage.xml" }
+
+[environments]
+docs = ["docs"]
+coverage = ["coverage"]

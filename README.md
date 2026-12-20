@@ -29,7 +29,7 @@ Some of the algorithms in this library:
 | [great_circle_distance](https://jacobwilliams.github.io/geodesic-fortran/proc/great_circle_distance.html) | Sphere | Great circle distance | [Vincenty (1975)](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)| []() | xxx | []()
 
 
-See the latest API documentation for the [full list](https://jacobwilliams.github.io/geodesic-fortran/). This was generated from the source code using [FORD](https://github.com/Fortran-FOSS-Programmers/ford) (i.e. by running `ford ford.md`).
+See the latest API documentation for the [full list](https://jacobwilliams.github.io/geodesic-fortran/). This was generated from the source code using [FORD](https://github.com/Fortran-FOSS-Programmers/ford) (i.e. by running `pixi run -e docs docs`).
 
 
 ## Compiling
@@ -70,6 +70,18 @@ or, to use a specific version:
 ```toml
 [dependencies]
 geodesic-fortran = { git="https://github.com/jacobwilliams/geodesic-fortran.git", tag = "1.0.0"  }
+```
+
+### Development
+
+The development tools (gfortran, fpm, FORD, and gcovr, from conda-forge) are managed with [pixi](https://pixi.sh). The CI runs the same tasks:
+
+```
+pixi run build                  # build the library (release)
+pixi run test                   # run the tests (release)
+pixi run test-debug             # run the tests with runtime checks and warnings turned on
+pixi run -e docs docs           # build the API documentation with FORD into build/doc/
+pixi run -e coverage coverage   # line coverage of src/ into build/coverage.xml
 ```
 
 ### License
