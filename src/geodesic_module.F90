@@ -736,7 +736,10 @@ if (meridian) then
   csig2 = calp2 * cbet2
 
 ! sig12 = sig2 - sig1
-  sig12 = atan2(max(0.0_wp, csig1 * ssig2 - ssig1 * csig2) + 0.0_wp, &
+! Add parens around (csig1 * ssig2) and (ssig1 * csig2) to ensure
+! accurate cancellation in the case of coincident points (otherwise,
+! the compiler may use a fused multiply-add).
+  sig12 = atan2(max(0.0_wp, (csig1 * ssig2) - (ssig1 * csig2)) + 0.0_wp, &
                          csig1 * csig2 + ssig1 * ssig2)
   call Lengths(n, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, &
                cbet1, cbet2, lmask, &
@@ -1477,11 +1480,14 @@ call norm(ssig2, csig2)
 ! norm(somg2, comg2); -- don't need to normalize!
 
 ! sig12 = sig2 - sig1, limit to [0, pi]
-sig12 = atan2(max(0.0_wp, csig1 * ssig2 - ssig1 * csig2) + 0.0_wp, &
+! Add parens around (csig1 * ssig2) and (ssig1 * csig2) to ensure
+! accurate cancellation in the case of coincident points (otherwise,
+! the compiler may use a fused multiply-add).
+sig12 = atan2(max(0.0_wp, (csig1 * ssig2) - (ssig1 * csig2)) + 0.0_wp, &
                        csig1 * csig2 + ssig1 * ssig2)
 
 ! omg12 = omg2 - omg1, limit to [0, pi]
-somg12 = max(0.0_wp, comg1 * somg2 - somg1 * comg2) + 0.0_wp
+somg12 = max(0.0_wp, (comg1 * somg2) - (somg1 * comg2)) + 0.0_wp
 comg12 =          comg1 * comg2 + somg1 * somg2
 ! eta = omg12 - lam120
 eta = atan2(somg12 * clm120 - comg12 * slm120, &
