@@ -1,6 +1,6 @@
 project: geodesic-fortran
-project_dir: ./src
-output_dir: ./doc
+src_dir: ./src
+output_dir: ./build/doc
 media_dir: ./media
 project_github: https://github.com/jacobwilliams/geodesic-fortran
 summary: Fortran implementation of geodesic routines
