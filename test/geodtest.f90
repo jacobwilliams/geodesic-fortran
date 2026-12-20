@@ -496,8 +496,8 @@ contains
     end function tstg5
 
     integer function tstg6()
-    ! Check fix for volatile sbet12a bug found 2011-06-25 (gcc 4.4d0.4d0
-    ! x86 -O3).  Found again on 2012-03-27 with tdm-mingw32 (g++ 4.6d0.1d0).
+    ! Check fix for volatile sbet12a bug found 2011-06-25 (gcc 4.4.4
+    ! x86 -O3).  Found again on 2012-03-27 with tdm-mingw32 (g++ 4.6.1).
     real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
     real(wp) a, f
     integer r, outmask
@@ -525,7 +525,7 @@ contains
     end function tstg6
 
     integer function tstg9()
-    ! Check fix for volatile x bug found 2011-06-25 (gcc 4.4d0.4d0 x86 -O3)
+    ! Check fix for volatile x bug found 2011-06-25 (gcc 4.4.4 x86 -O3)
     real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
     real(wp) a, f
     integer r, outmask
@@ -683,7 +683,7 @@ contains
     real(wp) a, f
     integer r, outmask
 
-    a = 6.4d6
+    a = 6.4e6_wp
     f = 0
     outmask = 8
     r = 0
@@ -747,7 +747,7 @@ contains
     r = r + assert(azi1, 0.00000_wp, 0.5e-5_wp)
     r = r + assert(abs(azi2), 180.00000_wp, 0.5e-5_wp)
     r = r + assert(s12, 19893357.0_wp, 0.5_wp)
-    a = 6.4d6
+    a = 6.4e6_wp
     f = 0
     call inverse(a, f,0.0_wp, 0.0_wp, 0.0_wp, 179.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
@@ -764,8 +764,8 @@ contains
     r = r + assert(azi1, 0.00000_wp, 0.5e-5_wp)
     r = r + assert(abs(azi2), 180.00000_wp, 0.5e-5_wp)
     r = r + assert(s12, 19994492.0_wp, 0.5_wp)
-    a = 6.4d6
-    f = -1/300.0_wp
+    a = 6.4e6_wp
+    f = -1.0_wp/300.0_wp
     call inverse(a, f,0.0_wp, 0.0_wp, 0.0_wp, 179.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
     r = r + assert(azi1, 90.00000_wp, 0.5e-5_wp)
@@ -1131,7 +1131,7 @@ contains
     integer r, outmask
 
     a = 6378137.0_wp
-    f = 1/298.257222101_wp
+    f = 1.0_wp/298.257222101_wp
     outmask = 8
     r = 0
     call inverse(a,f, 0.0_wp, 0.0_wp, 60.0832522871723_wp, 89.8492185074635_wp, &

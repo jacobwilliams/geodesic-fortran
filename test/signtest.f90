@@ -225,7 +225,7 @@ contains
   integer i, j
   real(wp) eps, inf, nan, s1, c1, s2, c2, s3, c3
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   inf = 1.0_wp/LatFix(0.0_wp)
   nan = LatFix(91.0_wp)
   i = 0
@@ -282,7 +282,7 @@ contains
   integer i, j
   real(wp) eps, inf, nan, s
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   inf = 1.0_wp/LatFix(0.0_wp)
   nan = LatFix(91.0_wp)
   i = 0
@@ -314,7 +314,7 @@ contains
   i = i + chat0(  nan, +1.0_wp ,    nan)
   i = i + chat0(+1.0_wp ,   nan,    nan)
 
-  s = 7d-16
+  s = 7.0e-16_wp
   j = equiv(atan2d(s, -1.0_wp), 180.0_wp - atan2d(s, 1.0_wp));
   if (j > 0) print *, 'atan2d accuracy failure'
   i = i + j
@@ -398,7 +398,7 @@ contains
   integer i, j
   real(wp) eps, x, y, t
 
-  eps = 0.5_wp**(53-1)
+  eps = epsilon(1.0_wp)
   i = 0
 
   i = i + chdf0(+  0.0_wp, +  0.0_wp, +0.0_wp )
