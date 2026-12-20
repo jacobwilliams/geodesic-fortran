@@ -1,5 +1,6 @@
 
 module tests_module
+    use iso_fortran_env, only: real64
     use geodesic_module, wp => geodesic_wp
 
   implicit none
@@ -129,15 +130,30 @@ module tests_module
 
   contains
 
-    integer function assert(x, y, d)
-    real(wp),intent(in) :: x, y, d
+    !> Returns 0 if `x` and `y` agree to within the tolerance `d`, and 1 otherwise.
+    !
+    !  The tolerances are for double precision. If `wp` has less precision than that, then the
+    !  tolerance is at least 16 rounding errors, relative to the largest of `y` and `scale`.
+    integer function assert(x, y, d, scale)
+    real(wp),intent(in) :: x, y
+    real(wp),intent(in) :: d !! absolute tolerance
+    real(wp),intent(in),optional :: scale !! magnitude of the numbers that `x` is computed from, if larger than `y`
 
-    if (abs(x - y) <= d) then
+    real(wp) :: tol, ymax
+
+    tol = d
+    if (precision(1.0_wp) < precision(1.0_real64)) then
+        ymax = abs(y)
+        if (present(scale)) ymax = max(ymax, scale)
+        tol = max(tol, 16*epsilon(1.0_wp)*ymax)
+    end if
+
+    if (abs(x - y) <= tol) then
         assert = 0
     else
         assert = 1
         write(*,'(1x,a,g14.7,a, g14.7,a,g10.3)') &
-                'assert fails: ', x, ' != ', y, ' +/- ', d
+                'assert fails: ', x, ' != ', y, ' +/- ', tol
     end if
 
     end function assert

@@ -224,6 +224,8 @@ contains
   integer function chsc()
   integer i, j
   real(wp) eps, inf, nan, s1, c1, s2, c2, s3, c3
+  ! a large angle that is equivalent to 171 deg (the first one can't be represented in single precision)
+  real(wp),parameter :: big = merge(-123456789.0_wp, -16560189.0_wp, digits(1.0_wp) >= 27)
 
   eps = epsilon(1.0_wp)
   inf = 1.0_wp/LatFix(0.0_wp)
@@ -256,7 +258,7 @@ contains
 
   call sincosd(         9.0_wp, s1, c1)
   call sincosd(        81.0_wp, s2, c2)
-  call sincosd(-123456789.0_wp, s3, c3)
+  call sincosd(           big, s3, c3)
   j = equiv(s1, c2) + equiv(s1, s3) + equiv(c1, s2) + equiv(c1, -c3)
   if (j > 0) print *, 'sincos accuracy failure'
   i = i + j

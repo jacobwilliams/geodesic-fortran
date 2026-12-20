@@ -7,7 +7,6 @@
 
 program geodetic_test
 
-    use ieee_arithmetic, only: ieee_is_nan
     use geodesic_module, wp => geodesic_wp
 
     implicit none
@@ -22,13 +21,11 @@ program geodetic_test
     real(wp) :: ay  = 6378137.0_wp    !! Ellipsoid : WGS84 Equatorial radius (same)
     real(wp) :: b   = 6356752.3142_wp !! Ellipsoid : WGS84 Polar radius
     real(wp),parameter :: tol = 1.0e-15_wp !! tolerance
-    real(wp),parameter :: test_tol = 1.0e-6_wp !! tolerance for a failed test
-    real(wp),parameter :: recon_tol = 1.0e-4_wp !! tolerance for cartesian reconstruction (m)
+    real(wp),parameter :: test_tol = max(100*epsilon(1.0_wp), 10*tol) !! tolerance for a failed test (see `coordinate_errors`)
     real(wp),dimension(*),parameter :: h_equator = [4.0e5_wp, 0.0_wp, -1.0e6_wp, -3.0e6_wp, &
                                                     -5.0e6_wp, -6.3e6_wp, -6.35e6_wp] !! altitudes for the equatorial plane tests (m)
 
     real(wp) :: h, tmp, phi, lambda, phi_, lambda_, h_
-    real(wp) :: phi_error, lambda_error, h_error
     integer :: i !! counter
     real(wp),dimension(3) :: err !! error vector
     real(wp),dimension(3) :: r !! cartesian position vector
@@ -110,7 +107,7 @@ program geodetic_test
             end select
             write(*,'(1p,A26,1X,*(E26.16,1X))') method, phi_*rad2deg, lambda_*rad2deg, h_
             call geodetic_to_cartesian_triaxial(ax, ay, b, phi_, lambda_, h_, r2)
-            if (.not. (norm2(r2 - r) <= recon_tol)) then ! also fails for NaNs
+            if (.not. (norm2(r2 - r) <= recon_tol(r))) then ! also fails for NaNs
                 write(*,*) 'r      = ', r
                 write(*,*) 'r2     = ', r2
                 error stop 'FAILURE'
@@ -168,12 +165,9 @@ program geodetic_test
             case(3); call CartesianIntoGeodeticI(          ax, ay, b, r, phi_, lambda_, h_, tol)
             case(4); call CartesianIntoGeodeticII(         ax, ay, b, r, phi_, lambda_, h_, tol)
             end select
-            phi_error    = rel_error(phi_ ,    phi,    .true.)
-            lambda_error = rel_error(lambda_ , lambda, .true.)
-            h_error      = rel_error(h_ ,      h,      .false.)
-            err = [phi_error,lambda_error,h_error]
+            err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-            if (any(abs(err) > test_tol) .or. any(ieee_is_nan(err))) then
+            if (.not. all(err <= test_tol)) then ! also fails for NaNs
                 write(*,*) ''
                 write(*,*) 'error for '//method, ', case', i
                 write(*,'(1p,A,*(e16.6))') 'r      = ', r
@@ -269,12 +263,9 @@ program geodetic_test
             case(3); call CartesianIntoGeodeticI(          ax, ay, b, r, phi_, lambda_, h_, tol)
             case(4); call CartesianIntoGeodeticII(         ax, ay, b, r, phi_, lambda_, h_, tol)
             end select
-            phi_error    = rel_error(phi_ ,    phi,    .true.)
-            lambda_error = rel_error(lambda_ , lambda, .true.)
-            h_error      = rel_error(h_ ,      h,      .false.)
-            err = [phi_error,lambda_error,h_error]
+            err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-            if (any(abs(err) > test_tol) .or. any(ieee_is_nan(err))) then
+            if (.not. all(err <= test_tol)) then ! also fails for NaNs
                 write(*,*) ''
                 write(*,*) 'error for '//method, ', case', i
                 write(*,*) 'r      = ', r
@@ -306,12 +297,9 @@ program geodetic_test
     !     call geodetic_to_cartesian_triaxial(ax, ay, b, phi, lambda, h, r)
     !     call cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi_, lambda_, h_)
 
-    !     phi_error    = rel_error(phi_ ,    phi,    .true.)
-    !     lambda_error = rel_error(lambda_ , lambda, .true.)
-    !     h_error      = rel_error(h_ ,      h,      .false.)
-    !     err = [phi_error,lambda_error,h_error]
+    !     err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-    !     if (any(abs(err) > test_tol) .or. any(ieee_is_nan(err))) then
+    !     if (.not. all(err <= test_tol)) then
     !         write(*,*) ''
     !         write(*,*) 'r      = ', r
     !         write(*,*) 'h      = ', h,      h_,      h-h_
@@ -455,13 +443,10 @@ program geodetic_test
         call cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi_, lambda_, h_)
         call heikkinen(r, ax, b, h, lambda, phi)
 
-        phi_error    = rel_error(phi_ ,    phi,    .true.)
-        lambda_error = rel_error(lambda_ , lambda, .true.)
-        h_error      = rel_error(h_ ,      h,      .false.)
-        err = [phi_error,lambda_error,h_error]
+        err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-        if (any(err > test_tol)) then
-            write(*,*) phi_error, lambda_error, h_error
+        if (.not. all(err <= test_tol)) then
+            write(*,*) err
             error stop 'FAILURE'
         end if
         !write(*,*) 'err: ', err
@@ -495,18 +480,15 @@ program geodetic_test
         call cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi_, lambda_, h_)
         call CartesianIntoGeodeticI(ax, ay, b, r, phi_, lambda_, h_, tol)
 
-        phi_error    = rel_error(phi_ ,    phi,    .true.)
-        lambda_error = rel_error(lambda_ , lambda, .true.)
-        h_error      = rel_error(h_ ,      h,      .false.)
-        err = [phi_error,lambda_error,h_error]
+        err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-        if (any(err > test_tol)) then
+        if (.not. all(err <= test_tol)) then
             write(*,*) 'x,y,z:', r
             write(*,*) 'var   ', 'CartesianIntoGeodeticI      ', 'Panou             '
             write(*,*) 'lat:  ', phi_*rad2deg,     phi*rad2deg
             write(*,*) 'lon:  ', lambda_*rad2deg , lambda*rad2deg
             write(*,*) 'alt:  ', h_ ,      h
-            write(*,*) 'errors: ', phi_error, lambda_error, h_error
+            write(*,*) 'errors: ', err
             error stop 'FAILURE'
         end if
         tmp = tmp + norm2(err) !compute something so loop isn't optimized away
@@ -536,18 +518,15 @@ program geodetic_test
         call cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi_, lambda_, h_)
         call CartesianIntoGeodeticII(ax, ay, b, r, phi_, lambda_, h_, tol)
 
-        phi_error    = rel_error(phi_ ,    phi,    .true.)
-        lambda_error = rel_error(lambda_ , lambda, .true.)
-        h_error      = rel_error(h_ ,      h,      .false.)
-        err = [phi_error,lambda_error,h_error]
+        err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-        if (any(err > test_tol)) then
+        if (.not. all(err <= test_tol)) then
             write(*,*) 'x,y,z:', r
             write(*,*) 'var   ', 'CartesianIntoGeodeticII     ', 'Panou        '
             write(*,*) 'lat:  ', phi_*rad2deg,     phi*rad2deg
             write(*,*) 'lon:  ', lambda_*rad2deg , lambda*rad2deg
             write(*,*) 'alt:  ', h_ ,      h
-            write(*,*) 'errors: ', phi_error, lambda_error, h_error
+            write(*,*) 'errors: ', err
             error stop 'FAILURE'
         end if
         tmp = tmp + norm2(err) !compute something so loop isn't optimized away
@@ -574,18 +553,15 @@ program geodetic_test
         call cartesian_to_geodetic_triaxial(ax, ay, b, r, tol, phi_, lambda_, h_)
         call cartesian_to_geodetic_triaxial_2(ax, ay, b, r, tol,phi_, lambda_, h_)
 
-        phi_error    = rel_error(phi_ ,    phi,    .true.)
-        lambda_error = rel_error(lambda_ , lambda, .true.)
-        h_error      = rel_error(h_ ,      h,      .false.)
-        err = [phi_error,lambda_error,h_error]
+        err = coordinate_errors(phi_, lambda_, h_, phi, lambda, h)
 
-        if (any(err > test_tol)) then
+        if (.not. all(err <= test_tol)) then
             write(*,*) 'x,y,z:', r
             write(*,*) 'var   ', 'Bektas           ', 'Panou          '
             write(*,*) 'lat:  ', phi_*rad2deg,     phi*rad2deg
             write(*,*) 'lon:  ', lambda_*rad2deg , lambda*rad2deg
             write(*,*) 'alt:  ', h_ ,      h
-            write(*,*) 'errors: ', phi_error, lambda_error, h_error
+            write(*,*) 'errors: ', err
             error stop 'FAILURE'
         end if
         tmp = tmp + norm2(err) !compute something so loop isn't optimized away
@@ -620,8 +596,8 @@ program geodetic_test
         e = norm2(r_ - r)
 
         ! written so that NaNs will also fail:
-        ok = e <= recon_tol
-        if (icase/=2) ok = ok .and. abs(h_) <= abs(h) + recon_tol
+        ok = e <= recon_tol(r)
+        if (icase/=2) ok = ok .and. abs(h_) <= abs(h) + recon_tol(r)
         if (.not. ok) then
             write(*,*) ''
             write(*,*) 'error for '//method//', cartesian reconstruction'
@@ -637,27 +613,19 @@ program geodetic_test
 
     end subroutine check_reconstruction
 
-    pure real(wp) function rel_error(r1,r2,angle) result(e)
-        !! compute the relative error
-        real(wp),intent(in) :: r1, r2
-        logical,intent(in) :: angle
+    !> Tolerance for the cartesian reconstruction of `r` (same units as `r`).
+    pure real(wp) function recon_tol(r)
+        real(wp),dimension(3),intent(in) :: r !! cartesian position vector
+        recon_tol = max(1.0e-4_wp, 10*epsilon(1.0_wp)*max(ax, norm2(r)))
+    end function recon_tol
 
-        real(wp) :: diff, denom
-
-        denom = 1.0_wp
-        if (angle) then
-            diff = wrap_angle(r2 - r1)
-            if (r1 /= 0.0_wp) denom = wrap_angle(r1)
-        else
-            diff = r2 - r1
-            if (r1 /= 0.0_wp) denom = r1
-        end if
-
-        e = abs(diff / denom)
-
-        !e = abs(diff) ! abs error - test
-
-    end function rel_error
+    !> Difference between two sets of geodetic coordinates. The longitude error is multiplied by
+    !  `cos(phi)`, since it isn't well defined near the poles, and the altitude is divided by `ax`.
+    pure function coordinate_errors(phi1, lambda1, h1, phi2, lambda2, h2) result(e)
+        real(wp),intent(in) :: phi1, lambda1, h1, phi2, lambda2, h2
+        real(wp),dimension(3) :: e
+        e = abs([wrap_angle(phi2 - phi1), wrap_angle(lambda2 - lambda1)*cos(phi2), (h2 - h1)/ax])
+    end function coordinate_errors
 
 !*****************************************************************************************
 !>

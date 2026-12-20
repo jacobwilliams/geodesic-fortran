@@ -191,7 +191,7 @@ module geodesic_module
   public :: geocentric_radius
 
   ! other routines
-  public :: AngDiff,AngNormalize,sumx,LatFix,AngRound,sincosd !,atan2d
+  public :: AngDiff,AngNormalize,sumx,LatFix,AngRound,sincosd,atan2d
 
 contains
 !*****************************************************************************************
@@ -2231,40 +2231,44 @@ end function Lambda12
     end subroutine sincosde
 !*****************************************************************************************
 
-! !*****************************************************************************************
-! !>
+!*****************************************************************************************
+!>
+!  Compute `atan2(y,x)` in degrees.
+!
+!  The quadrant reduction is so that the results are exact for multiples of 90 deg, for any
+!  real kind. The intrinsic `atan2d` can't be used, since that isn't always the case for it.
 
-!     real(wp) function atan2d(y, x)
+    pure real(wp) function atan2d(y, x)
 
-!     real(wp),intent(in) :: x, y
+    real(wp),intent(in) :: x, y
 
-!     real(wp) :: xx, yy
-!     integer :: q
+    real(wp) :: xx, yy
+    integer :: q
 
-!     if (abs(y) > abs(x)) then
-!         xx = y
-!         yy = x
-!         q = 2
-!     else
-!         xx = x
-!         yy = y
-!         q = 0
-!     end if
-!     if (xx < 0) then
-!         xx = -xx
-!         q = q + 1
-!     end if
-!     atan2d = atan2(yy, xx) / degree
-!     if (q == 1) then
-!         atan2d = sign(180.0_wp, y) - atan2d
-!     else if (q == 2) then
-!         atan2d =       90       - atan2d
-!     else if (q == 3) then
-!         atan2d =      -90       + atan2d
-!     end if
+    if (abs(y) > abs(x)) then
+        xx = y
+        yy = x
+        q = 2
+    else
+        xx = x
+        yy = y
+        q = 0
+    end if
+    if (xx < zero) then
+        xx = -xx
+        q = q + 1
+    end if
+    atan2d = atan2(yy, xx) / degree
+    if (q == 1) then
+        atan2d = sign(180.0_wp, y) - atan2d
+    else if (q == 2) then
+        atan2d =  90.0_wp - atan2d
+    else if (q == 3) then
+        atan2d = -90.0_wp + atan2d
+    end if
 
-!     end function atan2d
-! !*****************************************************************************************
+    end function atan2d
+!*****************************************************************************************
 
 !*****************************************************************************************
 !>
@@ -3019,7 +3023,8 @@ pure function closest_point_root(axes, d, p, tol) result(k)
     real(wp),parameter :: step_tol = dbleps**(two/three)
 
     s = axes*p
-    k = max(s(3), norm2(s(2:3))-d(2), norm2(s)-d(1)) ! lower bound (never negative)
+    k = hypot(s(2), s(3)) ! (not norm2, which is not accurate for very small numbers)
+    k = max(s(3), k-d(2), hypot(s(1),k)-d(1)) ! lower bound (never negative)
 
     if (k < one .and. s(3) > zero .and. all(d(1:2) > zero)) then
         ! the x and y terms are convex, so at the root: (s(3)/k)**2 <= f + df*k, where:
@@ -3098,7 +3103,9 @@ pure function solve_polynomial(B, x0) result(x)
     real(wp) :: f,fp,corr
     integer :: i, j !! counter
 
-    integer,parameter :: maxiter = 200 !! maximum number of iterations
+    integer,parameter :: maxiter = 2*maxexponent(one) !! maximum number of iterations. If the root is many orders of
+                                                      !! magnitude smaller than `x0`, then `x` is only reduced by
+                                                      !! about half each time until it gets close to the root.
 
     x = x0
     do i = 1, maxiter
@@ -3168,6 +3175,9 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     xx = xG*xG
     yy = ay2*yG*yG
     zz = az2*zG*zG
+    ! if z is negligible compared to the size of the body, and the polynomial
+    ! coefficients would underflow, then just use z=0:
+    if (zG <= dbleps*c .and. p*p*zz < dblmin/dbleps) zz = 0.0_wp
     aux = (r(1)/ax)**2+(r(2)/ay)**2+(r(3)/az)**2
     if (yy > 0.0_wp) then
         deep = dy*dy*xx + dx*dx*yy < p*p
@@ -3249,7 +3259,7 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
     real(wp),intent(in) :: error !! Values smaller than error treated as 0.0
 
     real(wp) :: b,c,ay2,az2,dx,dy,dxy,s,p
-    real(wp) :: xx,yy,zz,aux,xG,yG,zG
+    real(wp) :: xx,yy,zz,aux,aux2,xG,yG,zG
     real(wp) :: xE,yE,zE,k,k0,coef(0:6)
     integer :: i !! counter
     logical :: done
@@ -3277,6 +3287,9 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
     xx = xG*xG
     yy = ay2*yG*yG
     zz = az2*zG*zG
+    ! if z is negligible compared to the size of the body, and the polynomial
+    ! coefficients would underflow, then just use z=0:
+    if (zG <= dbleps*c .and. p*p*zz < dblmin/dbleps) zz = 0.0_wp
     aux = (r(1)/ax)**2+(r(2)/ay)**2+(r(3)/az)**2
     if (yy > 0.0_wp) then
         deep = dy*dy*xx + dx*dx*yy < p*p
@@ -3302,7 +3315,15 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
             2.0_wp*s*p*zz, &
             p*p*zz ]
 
-    k0 = 1.0_wp/max(c*zG, b*yG-dy, norm2([xG,b*yG,c*zG])-dx) ! upper bound of k
+    k0 = max(c*zG, b*yG-dy, norm2([xG,b*yG,c*zG])-dx) ! lower bound of 1/k
+    if (.not. deep) then
+        ! if z is very small, then the bound above is too small by many orders of magnitude. This one
+        ! is from the tangent line of the x and y terms at 1/k=0 (it is halved, and the 16*dbleps is
+        ! included, so that roundoff can't make it larger than 1/k).
+        aux2 = 4.0_wp*(dy*dy*dy*xx + dx*dx*dx*yy)
+        if (aux2 > 0.0_wp) k0 = max(k0, p*(dy*dy*xx + dx*dx*yy - p*p*(1.0_wp+16.0_wp*dbleps))/aux2)
+    end if
+    k0 = 1.0_wp/k0 ! upper bound of k
     coef = coef * [(k0**(i-4), i=0,6)] ! solve for k/k0, so that the powers of k can't overflow
     k  = k0*solve_polynomial(coef,1.0_wp)
     xE = xG*k/(dx*k+1.0_wp)

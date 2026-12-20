@@ -473,6 +473,19 @@ program edge_cases_test
         call check('near evolute', norm2(r2-r), 100*eps)
     end do
 
+    ! the methods that use polynomials have to avoid underflows when z is very small:
+    do i = 1, 5000
+        call random_number(u)
+        r = [(ax**2-az**2)/ax*cos(2*pi*u(1)), (ay**2-az**2)/ay*sin(2*pi*u(1)), 0.0_wp] * 2*u(2)
+        call random_number(u)
+        r(3) = az*10.0_wp**(-u(2)*min(60, range(1.0_wp)/2))
+        call check_triaxial_point('tiny z', ax, ay, az, r, 0.0_wp, 100*eps)
+        r(2) = 0.0_wp
+        call check_triaxial_point('tiny z, ay=az', ax, az, az, r, 0.0_wp, 100*eps)
+    end do
+    r = [0.01_wp*x, 0.0_wp, az*sqrt(tiny(1.0_wp))/1000] ! the square of z/az can't be represented accurately
+    call check_triaxial_point('very tiny z, ay=az', ax, az, az, r, 0.0_wp, 100*eps)
+
     end subroutine check_triaxial_evolute
 !*****************************************************************************************
 

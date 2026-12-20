@@ -20,7 +20,7 @@
     real(wp),parameter :: rad2deg = 180.0_wp / pi
     integer,parameter :: n_repeat = 1000  !! number of times to repeat speed test
     real(wp),parameter :: fail_tol = 0.1_wp !! large failure tol
-    real(wp),parameter :: tol = 1.0e-8_wp !! test success tol
+    real(wp),parameter :: tol = max(1.0e-8_wp, 2000*epsilon(1.0_wp)) !! test success tol (deg)
 
     real(wp) :: glat1,glon1,glat2,glon2
     integer,dimension(:),allocatable :: iseed !! for random number generator
@@ -91,9 +91,10 @@
         call inverse_vincenty(a,rf,lat1,lon1,lat2,lon2,faz,baz,s,it,sig,lam,kind)
         call direct_vincenty(a,f,lat1,lon1,faz,s,glat2_,glon2_,baz_)
 
+        ! (the longitude and azimuth are not well defined near the poles)
         errors(1) = AngDiff(glat2_*rad2deg , lat2*rad2deg , e)
-        errors(2) = AngDiff(glon2_*rad2deg , lon2*rad2deg , e)
-        errors(3) = AngDiff(baz_  *rad2deg , baz*rad2deg  , e)
+        errors(2) = AngDiff(glon2_*rad2deg , lon2*rad2deg , e) * cos(lat2)
+        errors(3) = AngDiff(baz_  *rad2deg , baz*rad2deg  , e) * cos(lat2)
 
     end subroutine vincenty_errors
 
@@ -112,9 +113,10 @@
         call direct(a, f, lat1*rad2deg, lon1*rad2deg, faz, s, flags, &
                      glat2_,glon2_,baz_, outmask, a12s12, m12, MM12, MM21, SS12)
 
+        ! (the longitude and azimuth are not well defined near the poles)
         errors(1) = AngDiff(glat2_ , lat2*rad2deg, e)
-        errors(2) = AngDiff(glon2_ , lon2*rad2deg, e)
-        errors(3) = AngDiff(baz_ , baz, e)
+        errors(2) = AngDiff(glon2_ , lon2*rad2deg, e) * cos(lat2)
+        errors(3) = AngDiff(baz_ , baz, e) * cos(lat2)
 
     end subroutine geodeticlib_errors
 

@@ -280,14 +280,14 @@ contains
         SS12 = tstdat(i, 12)
         call inverse(a, f, lat1, lon1, lat2, lon2, &
             s12a, azi1a, azi2a, outmask, a12a, m12a, MM12a, MM21a, SS12a)
-        r = r + assert(azi1, azi1a, 1.0e-13_wp)
-        r = r + assert(azi2, azi2a, 1.0e-13_wp)
-        r = r + assert(s12,  s12a,  1.0e-8_wp)
-        r = r + assert(a12,  a12a,  1.0e-13_wp)
-        r = r + assert(m12,  m12a,  1.0e-8_wp)
-        r = r + assert(MM12, MM12a, 1.0e-15_wp)
-        r = r + assert(MM21, MM21a, 1.0e-15_wp)
-        r = r + assert(SS12, SS12a, 0.1_wp)
+        r = r + assert(azi1, azi1a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(azi2, azi2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(s12,  s12a,  1.0e-8_wp, a)
+        r = r + assert(a12,  a12a,  1.0e-13_wp, 180.0_wp)
+        r = r + assert(m12,  m12a,  1.0e-8_wp, a)
+        r = r + assert(MM12, MM12a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(MM21, MM21a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(SS12, SS12a, 0.1_wp, a**2)
     end do
 
     tstinv = r
@@ -325,14 +325,14 @@ contains
         SS12 = tstdat(i, 12)
         call direct(a, f, lat1, lon1, azi1, s12, flags, &
             lat2a, lon2a, azi2a, outmask, a12a, m12a, MM12a, MM21a, SS12a)
-        r = r + assert(lat2, lat2a, 1.0e-13_wp)
-        r = r + assert(lon2, lon2a, 1.0e-13_wp)
-        r = r + assert(azi2, azi2a, 1.0e-13_wp)
-        r = r + assert(a12,  a12a,  1.0e-13_wp)
-        r = r + assert(m12,  m12a,  1.0e-8_wp )
-        r = r + assert(MM12, MM12a, 1.0e-15_wp)
-        r = r + assert(MM21, MM21a, 1.0e-15_wp)
-        r = r + assert(SS12, SS12a, 0.1_wp)
+        r = r + assert(lat2, lat2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(lon2, lon2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(azi2, azi2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(a12,  a12a,  1.0e-13_wp, 180.0_wp)
+        r = r + assert(m12,  m12a,  1.0e-8_wp, a)
+        r = r + assert(MM12, MM12a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(MM21, MM21a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(SS12, SS12a, 0.1_wp, a**2)
     end do
 
     tstdir = r
@@ -370,14 +370,14 @@ contains
         SS12 = tstdat(i, 12)
         call direct(a, f, lat1, lon1, azi1, a12, flags, &
             lat2a, lon2a, azi2a, outmask, s12a, m12a, MM12a, MM21a, SS12a)
-        r = r + assert(lat2, lat2a, 1.0e-13_wp)
-        r = r + assert(lon2, lon2a, 1.0e-13_wp)
-        r = r + assert(azi2, azi2a, 1.0e-13_wp)
-        r = r + assert(s12,  s12a,  1.0e-8_wp )
-        r = r + assert(m12,  m12a,  1.0e-8_wp )
-        r = r + assert(MM12, MM12a, 1.0e-15_wp)
-        r = r + assert(MM21, MM21a, 1.0e-15_wp)
-        r = r + assert(SS12, SS12a, 0.1_wp)
+        r = r + assert(lat2, lat2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(lon2, lon2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(azi2, azi2a, 1.0e-13_wp, 180.0_wp)
+        r = r + assert(s12,  s12a,  1.0e-8_wp, a)
+        r = r + assert(m12,  m12a,  1.0e-8_wp, a)
+        r = r + assert(MM12, MM12a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(MM21, MM21a, 1.0e-15_wp, 1.0_wp)
+        r = r + assert(SS12, SS12a, 0.1_wp, a**2)
     end do
 
     tstarc = r
@@ -417,9 +417,9 @@ contains
     r = 0
     call direct(a, f, 40.63972222_wp, -73.77888889_wp, 53.5_wp, 5850.0e3_wp, &
         flags, lat2, lon2, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(lat2, 49.01467_wp,  0.5e-5_wp)
-    r = r + assert(lon2, 2.56106_wp,   0.5e-5_wp)
-    r = r + assert(azi2, 111.62947_wp, 0.5e-5_wp)
+    r = r + assert(lat2, 49.01467_wp,  0.5e-5_wp, 180.0_wp)
+    r = r + assert(lon2, 2.56106_wp,   0.5e-5_wp, 180.0_wp)
+    r = r + assert(azi2, 111.62947_wp, 0.5e-5_wp, 180.0_wp)
 
     tstg1 = r
 
@@ -643,7 +643,7 @@ contains
     r = 0
     call direct(a, f, 1.0_wp, 2.0_wp, 3.0_wp, 4.0_wp, &
         flags, lat2, lon2, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(SS12, 23700.0_wp, 0.5_wp)
+    r = r + assert(SS12, 23700.0_wp, 0.5_wp, a**2)
 
     tstg15 = r
 
@@ -831,8 +831,8 @@ contains
     r = 0
     call inverse(a, f, 5.0_wp, 0.00000000000001_wp, 10.0_wp, 180.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(azi1, 0.000000000000035_wp,  1.5e-14_wp)
-    r = r + assert(azi2, 179.99999999999996_wp, 1.5e-14_wp)
+    r = r + assert(azi1, 0.000000000000035_wp,  1.5e-14_wp, 180.0_wp)
+    r = r + assert(azi2, 179.99999999999996_wp, 1.5e-14_wp, 180.0_wp)
     r = r + assert(s12,  18345191.174332713_wp, 5.0e-9_wp)
 
     tstg59 = r
@@ -900,16 +900,17 @@ contains
     f = 1.0_wp/298.257223563_wp
     outmask = 1 + 2 + 4 + 8
     r = 0
+    ! the points are only 40 m apart, so the azimuths are very sensitive to the coordinates
     call inverse(a, f, 54.1589_wp, 15.3872_wp, 54.1591_wp, 15.3877_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(azi1, 55.723110355_wp, 5e-9_wp)
-    r = r + assert(azi2, 55.723515675_wp, 5e-9_wp)
-    r = r + assert(s12,  39.527686385_wp, 5e-9_wp)
-    r = r + assert(a12,   0.000355495_wp, 5e-9_wp)
-    r = r + assert(m12,  39.527686385_wp, 5e-9_wp)
+    r = r + assert(azi1, 55.723110355_wp, 5e-9_wp, 5.0e5_wp)
+    r = r + assert(azi2, 55.723515675_wp, 5e-9_wp, 5.0e5_wp)
+    r = r + assert(s12,  39.527686385_wp, 5e-9_wp, a)
+    r = r + assert(a12,   0.000355495_wp, 5e-9_wp, 180.0_wp)
+    r = r + assert(m12,  39.527686385_wp, 5e-9_wp, a)
     r = r + assert(MM12,  0.999999995_wp, 5e-9_wp)
     r = r + assert(MM21,  0.999999995_wp, 5e-9_wp)
-    r = r + assert(SS12, 286698586.30197_wp, 5.0e-4_wp)
+    r = r + assert(SS12, 286698586.30197_wp, 5.0e-4_wp, a**2)
 
     tstg74 = r
 
@@ -930,8 +931,9 @@ contains
     call inverse(a, f, &
         -(41+19/60.0_wp), 174+49/60.0_wp, 40+58/60.0_wp, -(5+30/60.0_wp), &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(azi1, 160.39137649664_wp, 0.5e-11_wp)
-    r = r + assert(azi2,  19.50042925176_wp, 0.5e-11_wp)
+    ! the points are nearly antipodal, so the azimuths change by up to 100 times as much as the coordinates
+    r = r + assert(azi1, 160.39137649664_wp, 0.5e-11_wp, 900.0_wp)
+    r = r + assert(azi2,  19.50042925176_wp, 0.5e-11_wp, 900.0_wp)
     r = r + assert(s12,  19960543.857179_wp, 0.5e-6_wp)
 
     tstg76 = r
@@ -951,8 +953,9 @@ contains
     r = 0
     call inverse(a, f, 27.2_wp, 0.0_wp, -27.1_wp, 179.5_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(azi1,  45.82468716758_wp, 0.5e-11_wp)
-    r = r + assert(azi2, 134.22776532670_wp, 0.5e-11_wp)
+    ! the points are nearly antipodal, so the azimuths change by up to 100 times as much as the coordinates
+    r = r + assert(azi1,  45.82468716758_wp, 0.5e-11_wp, 900.0_wp)
+    r = r + assert(azi2, 134.22776532670_wp, 0.5e-11_wp, 900.0_wp)
     r = r + assert(s12,  19974354.765767_wp, 0.5e-6_wp)
 
     tstg78 = r
@@ -974,8 +977,8 @@ contains
 
     call inverse(a, f,0.0_wp, 0.0_wp, 0.0_wp, 90.0_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(MM12, -0.00528427534_wp, 0.5e-10_wp)
-    r = r + assert(MM21, -0.00528427534_wp, 0.5e-10_wp)
+    r = r + assert(MM12, -0.00528427534_wp, 0.5e-10_wp, 1.0_wp)
+    r = r + assert(MM21, -0.00528427534_wp, 0.5e-10_wp, 1.0_wp)
 
     call inverse(a, f,0.0_wp, 0.0_wp, 1e-6_wp, 1e-6_wp, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
@@ -1077,6 +1080,7 @@ contains
     ! by agdhruv https://github.com/geopy/geopy/issues/466 ; see
     ! https://bugs.python.org/issue43088
     real(wp) azi1, azi2, s12, a12, m12, MM12, MM21, SS12
+    real(wp),parameter :: lon1 = -122.47018_wp, lon2 = -122.470177_wp
     real(wp) a, f
     integer r, outmask
 
@@ -1086,12 +1090,14 @@ contains
     outmask = 0
     r = 0
     call inverse(a, f, &
-        37.757540000000006_wp, -122.47018_wp, &
-        37.75754_wp,           -122.470177_wp, &
+        37.757540000000006_wp, lon1, &
+        37.75754_wp,           lon2, &
         s12, azi1, azi2, outmask, a12, m12, MM12, MM21, SS12)
-    r = r + assert(azi1, 89.99999923_wp, 1.0e-7_wp)
-    r = r + assert(azi2, 90.00000106_wp, 1.0e-7_wp)
-    r = r + assert(s12,   0.264_wp,      0.5e-3_wp)
+    if (lon1 /= lon2) then ! they are the same number in single precision
+        r = r + assert(azi1, 89.99999923_wp, 1.0e-7_wp)
+        r = r + assert(azi2, 90.00000106_wp, 1.0e-7_wp)
+    end if
+    r = r + assert(s12,   0.264_wp,      0.5e-3_wp, a)
 
     tstg92 = r
 
@@ -1162,19 +1168,19 @@ contains
 
     call area(a, f, lata, lona, 4, AA, PP)
     r = r + assert(PP, 631819.8745_wp, 1.0e-4_wp)
-    r = r + assert(AA, 24952305678.0_wp, 1.0_wp)
+    r = r + assert(AA, 24952305678.0_wp, 1.0_wp, a**2)
 
     call area(a, f, latb, lonb, 4, AA, PP)
     r = r + assert(PP, 631819.8745_wp, 1.0e-4_wp)
-    r = r + assert(AA, -24952305678.0_wp, 1.0_wp)
+    r = r + assert(AA, -24952305678.0_wp, 1.0_wp, a**2)
 
     call area(a, f, latc, lonc, 4, AA, PP)
     r = r + assert(PP, 627598.2731_wp, 1.0e-4_wp)
-    r = r + assert(AA, 24619419146.0_wp, 1.0_wp)
+    r = r + assert(AA, 24619419146.0_wp, 1.0_wp, a**2)
 
     call area(a, f, latd, lond, 3, AA, PP)
     r = r + assert(PP, 30022685.0_wp, 1.0_wp)
-    r = r + assert(AA, 63758202715511.0_wp, 1.0_wp)
+    r = r + assert(AA, 63758202715511.0_wp, 1.0_wp, a**2)
 
     tstp0 = r
 
@@ -1194,7 +1200,7 @@ contains
 
     call area(a, f, lat, lon, 3, AA, PP)
     r = r + assert(PP, 539297.0_wp, 1.0_wp)
-    r = r + assert(AA, 12476152838.5_wp, 1.0_wp)
+    r = r + assert(AA, 12476152838.5_wp, 1.0_wp, a**2)
 
     tstp5 = r
     return
@@ -1220,7 +1226,7 @@ contains
 
     call area(a, f, lata, lona, 3, AA, PP)
     r = r + assert(PP, 36026861.0_wp, 1.0_wp)
-    r = r + assert(AA, 0.0_wp, 1.0_wp)
+    r = r + assert(AA, 0.0_wp, 1.0_wp, a**2)
 
     tstp6 = r
     return
@@ -1240,7 +1246,7 @@ contains
 
     call area(a, f, lat, lon, 3, AA, PP)
     r = r + assert(PP, 10465729.0_wp, 1.0_wp)
-    r = r + assert(AA, 0.0_wp, 1.0_wp)
+    r = r + assert(AA, 0.0_wp, 1.0_wp, a**2)
 
     tstp12 = r
     return
@@ -1260,7 +1266,7 @@ contains
 
     call area(a, f, lat, lon, 3, AA, PP)
     r = r + assert(PP, 10465729.0_wp, 1.0_wp)
-    r = r + assert(AA, 0.0_wp, 1.0_wp)
+    r = r + assert(AA, 0.0_wp, 1.0_wp, a**2)
 
     tstp12r = r
     return
@@ -1280,7 +1286,7 @@ contains
 
     call area(a, f, lat, lon, 6, AA, PP)
     r = r + assert(PP, 1160741.0_wp, 1.0_wp)
-    r = r + assert(AA, 32415230256.0_wp, 1.0_wp)
+    r = r + assert(AA, 32415230256.0_wp, 1.0_wp, a**2)
 
     tstp13 = r
     return
@@ -1301,11 +1307,11 @@ contains
     r = 0
 
     call area(a, f, lat, lon, 3, AA, PP)
-    r = r + assert(AA, 18454562325.45119_wp, 1.0_wp)
+    r = r + assert(AA, 18454562325.45119_wp, 1.0_wp, a**2)
     ! Interchanging lat and lon is equivalent to traversing the polygon
     ! backwards.
     call area(a, f, lon, lat, 3, AA, PP)
-    r = r + assert(AA, -18454562325.45119_wp, 1.0_wp)
+    r = r + assert(AA, -18454562325.45119_wp, 1.0_wp, a**2)
 
     tstp15 = r
     return
