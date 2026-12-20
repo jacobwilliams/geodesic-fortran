@@ -74,7 +74,7 @@ geodesic-fortran = { git="https://github.com/jacobwilliams/geodesic-fortran.git"
 
 ### Development
 
-The development tools (gfortran, fpm, FORD, and gcovr, from conda-forge) are managed with [pixi](https://pixi.sh). It works on Linux, macOS, and Windows. The CI runs the same tasks:
+The development tools (gfortran, fpm, FORD, and gcovr, from conda-forge) are managed with [pixi](https://pixi.sh). The CI runs the same tasks:
 
 ```
 pixi run build                  # build the library (release)
